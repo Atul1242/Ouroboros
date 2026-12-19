@@ -1,0 +1,49 @@
+@import 'tailwindcss';
+
+/* Design tokens: DESIGN.md §4. Components use these names only, never raw hex values. */
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-fog-50: #f5f7f9;
+  --color-fog-100: #e9edf1;
+  --color-fog-300: #c5ced7;
+  --color-fog-600: #5b6875;
+  --color-ink-900: #0f1b2a;
+  --color-lamp-500: #e8a33d;
+
+  --color-state-ontrack: #1f7a4d;
+  --color-state-ontrack-bg: #e3f4ea;
+  --color-state-watch: #9a6b00;
+  --color-state-watch-bg: #fff4d6;
+  --color-state-risk: #b4500f;
+  --color-state-risk-bg: #ffe8d9;
+  --color-state-missed: #b42318;
+  --color-state-missed-bg: #fde7e5;
+  --color-state-quiet: #5b6875;
+
+  --radius-card: 12px;
+  --radius-control: 10px;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    background-color: var(--color-fog-50);
+    color: var(--color-ink-900);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-lamp-500);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
