@@ -39,7 +39,13 @@ Left: **0.1, 0.2, 0.3, 0.4, 0.7b, 0.8**. All of them need a human with accounts;
 ## 0.3 AWS account · lead (+ B) · 40 min
 One shared AWS account for the team, owned by the lead.
 
-1. **Account:** sign in or create at https://aws.amazon.com/ (new accounts get Free Tier credits; the hackathon says up to USD 200). Region for everything: **Asia Pacific (Mumbai) `ap-south-1`**.
+1. **Account, zero cost (decided 19 Dec, see MEMORY.md ADR-012):** create a **new** AWS account and pick the **Free plan** (not Paid) at sign-up.
+   - On the Free plan AWS **can't charge you** unless you click *Upgrade to Paid plan*. Never click it.
+   - You get USD 100 credit at sign-up, plus up to USD 100 more from the *Explore AWS → Earn AWS credits* activities on the console home (worth doing; ~10 min each).
+   - A card usually isn't required; AWS may ask for one to verify identity. Even then, the Free plan doesn't bill.
+   - The Free Tier is for **new** customers only: use an email that has never had an AWS account.
+   - The Free plan ends after 6 months or when credits run out; the account is then suspended (data kept 90 days). Fine for a hackathon.
+   - Region for everything: **Asia Pacific (Mumbai) `ap-south-1`**.
 2. **Secure the root user:** enable MFA on root (IAM → Security credentials → Assign MFA). After this step, stop using root.
 3. **Budgets** (Billing and Cost Management → Budgets → Create budget → *Use a template* → *Monthly cost budget*):
    - Budget 1: USD 5, email alerts at 80% and 100% to the lead + B.
@@ -49,7 +55,7 @@ One shared AWS account for the team, owned by the lead.
    - **Recommended: IAM Identity Center** (15 min): enable it in `ap-south-1` → create a group `ouroboros-devs` → permission set `AdministratorAccess` (session 8 h) → assign the group to the account → add each teammate as a user (they get an email, set a password + MFA). Everyone then uses `aws configure sso`.
    - **Fallback: IAM users:** IAM → User groups → `ouroboros-devs` with `AdministratorAccess` → one user per teammate, console access + **MFA required** → each creates **one** access key for the CLI.
    - Admin access is a conscious hackathon trade-off. The *app's* runtime roles are least-privilege (CDK grants). After the event, delete the users or the group.
-5. **Request extra credits** only if needed (the hackathon's credits form; see the overview page).
+5. **Don't request extra credits.** Our whole stack is estimated well under USD 5 for the event, inside the always-free allowances and the sign-up credit. (Also, Free plan accounts aren't eligible for promotional credits; the hackathon's form at https://www.wemakedevs.org/forms/winter-hacks-credits-request is only worth it if we ever had to switch to a Paid plan.)
 6. Record the AWS account ID and owner in `docs/MEMORY.md` §11 (**PRIVATE** section, deleted before going public). Never in chat screenshots.
 
 **Done when:** each teammate can sign in to the console with MFA and see `ap-south-1`.

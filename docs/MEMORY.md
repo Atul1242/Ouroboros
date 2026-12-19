@@ -23,6 +23,9 @@ The single place for **context, decisions, assumptions, open questions and learn
 ## 3. Decision log (ADRs)
 Format: **ADR-NNN — title** · date · status · context → decision → consequences.
 
+**ADR-012 — Zero-cost AWS: new account on the Free plan** · 19 Dec 23:15 · Accepted
+Context: the team won't pay anything. Decision: a new AWS account on the **Free plan** (no charges possible unless upgraded), USD 100 sign-up credit + up to USD 100 from console activities. No NAT/EC2/RDS; everything serverless and pay-per-request. Never upgrade to Paid. Consequence: if a service turns out to be blocked on the Free plan, we find out at the first deploy and switch (fallback for Scheduler: ADR-003 sweeper rule).
+
 **ADR-011 — Replay-only for v1 (team of 3)** · 19 Dec 22:50 · Accepted
 Context: 3 people, ~22 h left, timeline already ~5 h behind. Decision: skip the live-data spike (0.8) and live provider (2.12). Form-created trips are LIVE but schedule-only, with an honest "live feed not connected yet" note; Fog Replay demonstrates the engine. Consequence: saves ~2 h on the critical path; the provider adapter interface stays, so live data is a roadmap item.
 
