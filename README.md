@@ -4,7 +4,7 @@
 
 You're taking two trains home and the first one is running late in fog. Ouroboros watches both legs of your trip, works out the real chance you'll make the connection (allowing for patchy train updates, fog ahead, and how long *you* take to change platforms), and emails you at the last useful moment with your next train options.
 
-**Status:** 🛠 planning done, build in progress (Phase 0). See [`docs/PHASES.md`](docs/PHASES.md).
+**Status:** Phase 0 scaffold done (monorepo, contracts v0, `/health` Lambda, CDK Data + Backend stacks, web shell, CI). Next: Phase 1–3 in parallel. See [`docs/PHASES.md`](docs/PHASES.md).
 
 ## Docs
 | Doc | What's inside |
@@ -19,13 +19,24 @@ You're taking two trains home and the first one is running late in fog. Ouroboro
 ## Built on AWS
 EventBridge Scheduler · EventBridge (bus + rules) · Lambda · DynamoDB · SNS · API Gateway · S3 + CloudFront · SQS · CloudWatch · AWS CDK · Powertools for AWS Lambda.
 
-## Quick start (after Phase 0 scaffold lands)
+## Quick start
+Requires Node 24 (`.nvmrc`). AWS CLI v2 + credentials only for deploying.
 ```bash
 npm ci
-npm test
-npm run dev            # web on http://localhost:5173
-npx cdk deploy --all -c stage=dev   # needs AWS credentials
+npm run check          # format, lint, typecheck, test, cdk synth (same as CI)
+npm run dev            # web on http://localhost:5173 (set VITE_API_BASE_URL in apps/web/.env to see API status)
+npm run deploy -- -c stage=dev   # needs an AWS profile; first time: npm run bootstrap -w @ouroboros/infra
 ```
+
+## Repo layout
+| Path | What |
+|---|---|
+| `packages/core` | Pure domain: types, engine config, virtual clock (risk engine + alert policy land in Phase 1) |
+| `packages/contracts` | zod schemas for the API and EventBridge events, shared by web and Lambdas |
+| `packages/data` | Station profiles, seed timetable and Fog Replay scenarios |
+| `services/functions` | Lambda handlers (`api` today; evaluator, notifier, reconciler in Phase 2) |
+| `infra` | AWS CDK app: `Ouroboros-<stage>-Data`, `Ouroboros-<stage>-Backend` |
+| `apps/web` | React 19 + Vite + Tailwind v4 SPA |
 
 ## Credits
 - Station data: [datameet/railways](https://github.com/datameet/railways) (CC0)

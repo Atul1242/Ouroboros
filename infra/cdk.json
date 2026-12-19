@@ -1,0 +1,9 @@
+{
+  "app": "npx tsx bin/app.ts",
+  "watch": {
+    "include": ["bin/**", "lib/**", "../services/functions/src/**", "../packages/*/src/**"]
+  },
+  "context": {
+    "stage": "dev"
+  }
+}

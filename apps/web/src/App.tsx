@@ -1,0 +1,23 @@
+import { Link, Route, Routes } from 'react-router';
+import { Footer } from './components/Footer';
+import { copy } from './copy/en';
+import { Home } from './pages/Home';
+import { NotFound } from './pages/NotFound';
+
+export function App() {
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <header className="bg-ink-900 px-4 py-3">
+        <Link to="/" className="inline-flex items-center gap-2 font-semibold text-fog-50">
+          <img src="/favicon.svg" alt="" className="size-6 rounded-full bg-fog-50 p-0.5" />
+          {copy.brand}
+        </Link>
+      </header>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+      <Footer />
+    </div>
+  );
+}

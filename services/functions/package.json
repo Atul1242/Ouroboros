@@ -1,0 +1,20 @@
+{
+  "name": "@ouroboros/functions",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Thin Lambda handlers: api, evaluator, notifier, reconciler. Business rules live in @ouroboros/core.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@aws-lambda-powertools/logger": "^2.37.0",
+    "@ouroboros/contracts": "*",
+    "@ouroboros/core": "*",
+    "@ouroboros/data": "*"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.165"
+  }
+}
