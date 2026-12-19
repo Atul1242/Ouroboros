@@ -129,6 +129,35 @@ export const TripViewResponseSchema = z.strictObject({
   subscribers: z.array(z.strictObject({ email: z.string(), confirmed: z.boolean() })),
 });
 
+export const TrainSummarySchema = z.strictObject({
+  trainNo: TrainNoSchema,
+  name: z.string(),
+  from: StationCodeSchema,
+  to: StationCodeSchema,
+});
+
+/** Stop times are IST wall-clock "HH:MM"; `day` = days after the train's first departure. */
+export const TrainStopSchema = z.strictObject({
+  code: StationCodeSchema,
+  arr: z.string().nullable(),
+  dep: z.string().nullable(),
+  day: z.number().int().min(0),
+});
+
+export const TrainDetailSchema = z.strictObject({
+  trainNo: TrainNoSchema,
+  name: z.string(),
+  stops: z.array(TrainStopSchema),
+});
+
+export const ScenarioSummarySchema = z.strictObject({
+  id: z.string(),
+  title: z.string(),
+  story: z.string(),
+  journeyDate: JourneyDateSchema,
+  legs: z.tuple([LegInputSchema, LegInputSchema]),
+});
+
 /** RFC 7807-style error body. */
 export const ProblemDetailsSchema = z.strictObject({
   type: z.string(),
@@ -166,4 +195,7 @@ export type AlertView = z.infer<typeof AlertViewSchema>;
 export type AlternativeDto = z.infer<typeof AlternativeSchema>;
 export type TripViewResponse = z.infer<typeof TripViewResponseSchema>;
 export type ProblemDetails = z.infer<typeof ProblemDetailsSchema>;
+export type TrainSummary = z.infer<typeof TrainSummarySchema>;
+export type TrainDetail = z.infer<typeof TrainDetailSchema>;
+export type ScenarioSummary = z.infer<typeof ScenarioSummarySchema>;
 export type ConnectionRiskChangedDetail = z.infer<typeof ConnectionRiskChangedDetailSchema>;

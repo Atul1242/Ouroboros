@@ -7,11 +7,21 @@ export interface StageConfig {
   allowedOrigins: string[];
   /** Keep data when the stack is deleted (demo stage only). */
   retainData: boolean;
+  /** Base URL used in alert emails. Set to the CloudFront URL once Phase 3.7 deploys it. */
+  appUrl: string;
 }
 
 const STAGES: Record<string, Omit<StageConfig, 'stage'>> = {
-  dev: { allowedOrigins: ['http://localhost:5173'], retainData: false },
-  demo: { allowedOrigins: ['http://localhost:5173'], retainData: true },
+  dev: {
+    allowedOrigins: ['http://localhost:5173'],
+    retainData: false,
+    appUrl: 'http://localhost:5173',
+  },
+  demo: {
+    allowedOrigins: ['http://localhost:5173'],
+    retainData: true,
+    appUrl: 'http://localhost:5173',
+  },
 };
 
 export function getStageConfig(stage: string): StageConfig {

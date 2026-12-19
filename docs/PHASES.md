@@ -41,7 +41,7 @@ Every person works only in their own folders (P1: `services/`, `infra/`; P2: `pa
 | **18:00–21:30** | AWS console clips · 5.3 scrub + go public · **5.4 submit (21:30) → M4** | CLI `simulate` clip · finish writeup (+ AI tools list) · proof-read everything | 5.1 assemble + edit + upload video (≤ 3:00), check it plays signed-out |
 
 ### 0.3 Rebased milestones (they replace the times in §2)
-**M0** Sun 00:00 · **M1** Sun 11:00 · **M2** Sun 14:00 · **M3** freeze Sun 18:00 (unchanged) · **M4** submit Sun 21:30, hard stop 23:30.
+**M0** Sun 00:00 ✅ · **M1** Sun 11:00 (pipeline ✅ Sun 00:45 with the stub engine; inbox delivery waits on the SNS confirmation click) · **M2** Sun 14:00 · **M3** freeze Sun 18:00 (unchanged) · **M4** submit Sun 21:30, hard stop 23:30.
 D's tasks for a team of 3: 0.1 → everyone · 1.8, 1.9, 4.1, 4.4, 4.7, 5.2 → **P2** · 3.6 copy, 4.2, 5.1 → **P3** · 2.11 → **P2** · 3.7 → **P3**.
 
 ### 0.4 Cuts for a team of 3 (decided now, so nobody spends time on them)
@@ -114,16 +114,16 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ⛔ blocked · ✂️
 | 1.8 | Seed timetable + loader | D | 60m | none | ⬜ |
 | 1.9 | 4 replay scenarios (JSON) | D | 60m | 1.8 | ⬜ |
 | 1.10 | `simulate()` + scenario tests + CLI | A+D | 45m | 1.4, 1.5, 1.9 | ⬜ |
-| 2.1 | AWS SDK deps, keys, Dynamo repository | B | 60m | 0.7 | ⬜ |
-| 2.2 | API routes (trips CRUD, catalog, tokens) | B | 90m | 2.1, 1.8 (stub ok) | ⬜ |
-| 2.3 | SNS topic + email subscribe w/ filter policy | B | 30m | 2.2 | ⬜ |
-| 2.4 | Scheduler group, role, `scheduleNextCheck()` | B | 45m | 2.1 | ⬜ |
-| 2.5 | Evaluator Lambda | B | 60m | 2.4, 1.4–1.6 (stub until merged) | ⬜ |
-| 2.6 | Event bus + rule + notifier Lambda (**M1**) | B | 60m | 2.3, 2.5 | ⬜ |
+| 2.1 | AWS SDK deps, keys, Dynamo repository | B | 60m | 0.7 | ✅ |
+| 2.2 | API routes (trips CRUD, catalog, tokens) | B | 90m | 2.1, 1.8 (stub ok) | ✅ |
+| 2.3 | SNS topic + email subscribe w/ filter policy | B | 30m | 2.2 | ✅ |
+| 2.4 | Scheduler group, role, `scheduleNextCheck()` | B | 45m | 2.1 | ✅ |
+| 2.5 | Evaluator Lambda | B | 60m | 2.4, 1.4–1.6 (stub until merged) | ✅ |
+| 2.6 | Event bus + rule + notifier Lambda (**M1**) | B | 60m | 2.3, 2.5 | ✅ |
 | 2.7 | Open-Meteo adapter + cache | **P2** | 30m | 2.1 | ⬜ |
 | 2.8 | Reconciler Lambda + 5-min rule | **P2** | 30m | 2.5 | ⬜ |
 | 2.9 | DLQ, alarms, dashboard (Observability stack) | B | 40m | 2.6 | ⬜ |
-| 2.10 | Replay controls + force-evaluate routes | B | 30m | 2.5 | ⬜ |
+| 2.10 | Replay controls + force-evaluate routes | B | 30m | 2.5 | ✅ |
 | 2.11 | `scripts/smoke.ts` E2E | **P2** | 30m | 2.6, 2.10 | ⬜ |
 | 2.12 | Live provider (only if 0.8 succeeded) | B/A | 60m | 0.8, 2.5 | ✂️ (team of 3) |
 | 3.1 | Router, React Query, MSW mocks, `/api` proxy | C | 45m | 0.9 | ⬜ |

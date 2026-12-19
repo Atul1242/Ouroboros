@@ -74,6 +74,45 @@ describe('BackendStack', () => {
     });
   });
 
+  it('creates the event-driven pipeline: scheduler group, bus rule to notifier, topic, DLQ', () => {
+    const { backend } = synth();
+    backend.hasResourceProperties('AWS::Scheduler::ScheduleGroup', { Name: 'ouroboros-dev-trips' });
+    backend.hasResourceProperties('AWS::Events::EventBus', { Name: 'ouroboros-dev-events' });
+    backend.hasResourceProperties('AWS::Events::Rule', {
+      EventPattern: { source: ['ouroboros.evaluator'], 'detail-type': ['ConnectionRiskChanged'] },
+    });
+    backend.hasResourceProperties('AWS::SNS::Topic', { TopicName: 'ouroboros-dev-trip-alerts' });
+    backend.hasResourceProperties('AWS::SQS::Queue', { QueueName: 'ouroboros-dev-dlq' });
+    for (const name of ['api', 'evaluator', 'notifier']) {
+      backend.hasResourceProperties('AWS::Lambda::Function', {
+        FunctionName: `ouroboros-dev-${name}`,
+      });
+    }
+  });
+
+  it('exposes every trip route under /api', () => {
+    const { backend } = synth();
+    for (const key of [
+      'POST /api/trips',
+      'GET /api/trips/{tripId}',
+      'DELETE /api/trips/{tripId}',
+      'POST /api/trips/{tripId}/replay',
+      'GET /api/scenarios',
+    ]) {
+      backend.hasResourceProperties('AWS::ApiGatewayV2::Route', { RouteKey: key });
+    }
+  });
+
+  it('lets only the scheduler service assume the scheduler role', () => {
+    const { backend } = synth();
+    backend.hasResourceProperties('AWS::IAM::Role', {
+      RoleName: 'ouroboros-dev-scheduler',
+      AssumeRolePolicyDocument: Match.objectLike({
+        Statement: [Match.objectLike({ Principal: { Service: 'scheduler.amazonaws.com' } })],
+      }),
+    });
+  });
+
   it('never grants wildcard actions', () => {
     const { backend } = synth();
     const policies = backend.findResources('AWS::IAM::Policy');

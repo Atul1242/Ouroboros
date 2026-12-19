@@ -1,0 +1,148 @@
+import type { Context } from 'aws-lambda';
+import { toRealDelayMin, virtualNow, type Leg, type Trip } from '@ouroboros/core';
+import {
+  finishTrip,
+  getTripBundle,
+  putEvaluation,
+  updateSchedule,
+} from '../adapters/dynamoRepo.js';
+import { publishRiskChanged } from '../adapters/events.js';
+import { nextScheduleTime, scheduleNextCheck } from '../adapters/scheduler.js';
+import { allResolvedTrains } from '../catalog.js';
+import {
+  ENGINE_NAME,
+  assess,
+  decideAlert,
+  findAlternatives,
+  isTripFinished,
+  nextCheckDelayMin,
+} from '../engine.js';
+import { logger } from '../observability.js';
+
+export interface EvaluatorEvent {
+  tripId: string;
+  /** Set by EventBridge Scheduler payloads. */
+  seq?: number;
+  /** 'api' = one-off evaluation (no reschedule); 'api-restart' = also restart the schedule chain. */
+  source?: 'api' | 'api-restart';
+}
+
+const MIN = 60_000;
+
+/**
+ * The heartbeat (ARCHITECTURE §5.2): evaluate one trip, persist, maybe publish an alert event,
+ * then schedule its own next run — the evaluator holding its own tail.
+ */
+export async function handler(
+  event: EvaluatorEvent,
+  context?: Context,
+): Promise<{ status: string }> {
+  if (context) logger.addContext(context);
+  const { tripId } = event;
+  logger.appendKeys({ tripId });
+
+  const bundle = await getTripBundle(tripId);
+  if (!bundle) {
+    logger.warn('trip not found');
+    return { status: 'not-found' };
+  }
+  const { meta, legs } = bundle;
+  if (meta.status !== 'ACTIVE') {
+    logger.info('trip not active, skipping', { status: meta.status });
+    return { status: 'inactive' };
+  }
+
+  const realNow = new Date();
+  const now = virtualNow(meta.clock, realNow);
+  const trip: Pick<Trip, 'tripId' | 'legs' | 'interchange' | 'profile'> = {
+    tripId,
+    legs: legs.map(({ trainName: _n, ...leg }) => leg) as [Leg, Leg],
+    interchange: meta.interchange,
+    profile: meta.profile,
+  };
+
+  // Observations + visibility: replay scenarios and Open-Meteo arrive with Phase 1 / task 2.7.
+  const assessment = assess({
+    trip,
+    leg1Obs: [],
+    leg2Obs: [],
+    visibilityM: null,
+    stationWalkBaseMin: undefined,
+    now,
+  });
+  await putEvaluation(tripId, meta.journeyDate, assessment);
+
+  const decision = decideAlert({
+    tripId,
+    history: [...bundle.evaluations, assessment],
+    sent: bundle.alerts.map((a) => ({
+      kind: a.kind,
+      sentAt: a.sentAt ?? a.claimedAt,
+      stateVersion: a.stateVersion,
+    })),
+    scheduledTransferAt: legs[1].schedDep,
+    now,
+  });
+  logger.info('evaluated', {
+    engine: ENGINE_NAME,
+    mode: meta.clock.mode,
+    virtualNow: now.toISOString(),
+    state: assessment.state,
+    pConnect: assessment.pConnect,
+    decision,
+  });
+
+  if (decision.send && decision.kind && decision.dedupeKey) {
+    const earliestDep = new Date(Date.parse(assessment.eta1) + assessment.walkMin * MIN);
+    const alternatives = findAlternatives({
+      trains: allResolvedTrains(meta.journeyDate),
+      from: meta.interchange,
+      to: legs[1].to,
+      earliestDep: earliestDep.toISOString(),
+      excludeTrainNo: legs[1].trainNo,
+      latestDelayMin: () => null,
+      sigmaMin: assessment.sigmaMin,
+    });
+    await publishRiskChanged({
+      version: '1',
+      tripId,
+      kind: decision.kind,
+      dedupeKey: decision.dedupeKey,
+      mode: meta.clock.mode,
+      assessment,
+      alternatives,
+    });
+    logger.info('alert event published', { kind: decision.kind, dedupeKey: decision.dedupeKey });
+  }
+
+  if (isTripFinished(assessment, trip, now)) {
+    await finishTrip(tripId, 'DONE');
+    logger.info('trip finished', { state: assessment.state });
+    return { status: 'done' };
+  }
+
+  // Only the live chain reschedules: the scheduled run with the current seq, or an explicit restart.
+  const isCurrentChain = event.source === undefined && event.seq === meta.scheduleSeq;
+  const restart = event.source === 'api-restart';
+  const paused = meta.clock.mode === 'REPLAY' && meta.clock.pausedAt !== undefined;
+  if ((!isCurrentChain && !restart) || paused) {
+    return { status: 'evaluated' };
+  }
+
+  const delayVirtual = nextCheckDelayMin(assessment);
+  if (delayVirtual === null) {
+    await finishTrip(tripId, 'DONE');
+    return { status: 'done' };
+  }
+  const at = nextScheduleTime(realNow, toRealDelayMin(meta.clock, delayVirtual));
+  const seq = meta.scheduleSeq + 1;
+  await scheduleNextCheck(tripId, at, seq);
+  try {
+    await updateSchedule(tripId, at.toISOString(), seq);
+  } catch (error) {
+    if ((error as { name?: string }).name !== 'ConditionalCheckFailedException') throw error;
+    logger.info('trip stopped while evaluating; next run will skip');
+  }
+  logger.info('next check scheduled', { at: at.toISOString(), seq, delayVirtual });
+  return { status: 'scheduled' };
+}

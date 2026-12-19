@@ -86,6 +86,10 @@ Context: Node 24 installed locally; Lambda supports `nodejs24.x` since Nov 2025.
 - Amazon Bedrock to turn the "why" into a friendly voice note in Hindi (only if it doesn't distract from the core)
 
 ## 7. Learnings / gotchas (append as you hit them)
+- *(20 Dec 00:45)* **Backend pipeline live on `dev`** (stub engine): API → DynamoDB → EventBridge Scheduler (one-time, self-deleting) → evaluator → custom bus → rule → notifier → SNS. **EventBridge Scheduler, custom buses, SNS and SQS all work on the Free plan.** Zero errors, DLQ empty.
+- *(20 Dec)* At **30× replay** each wake-up jumps 30–60 virtual minutes (Scheduler's 1-minute floor), so a state like AT_RISK can be skipped. **Use 10× for the demo video**, plus the `+5 min` step button for precise moments.
+- *(20 Dec)* SNS email subscribers get nothing until they click **Confirm subscription** in AWS's email (check spam). Confirm the demo inbox before recording.
+- *(20 Dec)* **For P2:** to switch the backend to the real engine, change `services/functions/src/engine.ts` to re-export from `@ouroboros/core` (signatures in the phase-1 playbook); point `services/functions/src/catalog.ts` at the seed timetable and replace `stubs/scenarios.ts` with `@ouroboros/data` scenarios. `email/render.ts` is yours to polish (task 4.4).
 - *(19 Dec 23:45)* **M0 reached.** AWS account on the **Free plan** (confirmed via `aws freetier get-account-plan-state`: `FREE`, USD 100 credit). Budgets, CDK bootstrap, DynamoDB, Lambda (Node 24 arm64) and HTTP API all work on the Free plan. EventBridge Scheduler, SNS and CloudFront are still to be confirmed in Phase 2/3.
 - *(19 Dec)* CDK prints `AI agent detected` on stderr when run by an assistant; it's informational, not an error.
 - *(19 Dec)* TypeScript is pinned to **~6.0** — `latest` is 7.x, but typescript-eslint 8.x only supports `<6.1`. Don't bump without checking.
