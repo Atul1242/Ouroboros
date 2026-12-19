@@ -21,8 +21,8 @@ Read `PRD.md` first. This doc explains *how* we build it; `RULES.md` explains *h
 
 ```mermaid
 flowchart LR
-  U[Traveller / family<br/>phone browser] -->|HTTPS| CF[CloudFront + S3<br/>React SPA]
-  U -->|REST JSON| APIGW[API Gateway HTTP API]
+  U[Traveller / family<br/>phone browser] -->|HTTPS| CF[CloudFront<br/>S3 SPA + /api/* proxy]
+  CF -->|/api/*| APIGW[API Gateway HTTP API]
   APIGW --> API[Lambda: api]
   API --> DDB[(DynamoDB<br/>ouroboros-main)]
   API --> SCH[EventBridge Scheduler<br/>one-time schedules]
@@ -54,7 +54,7 @@ flowchart LR
 | **Amazon DynamoDB** (on-demand) | Trips, legs, observations, evaluations, alerts, weather cache, idempotency | Single-digit-ms reads, TTL for privacy, conditional writes for exactly-once alerts |
 | **Amazon SNS** | Email alerts with per-trip **subscription filter policies** | One topic, many subscribers; email works in India without DLT; SMS later |
 | **Amazon API Gateway** (HTTP API) | Public REST API | Cheaper/simpler than REST API; built-in CORS + throttling |
-| **Amazon S3 + CloudFront** | Host the React SPA | HTTPS, global CDN, one CDK construct (Amplify Hosting is an equivalent alternative) |
+| **Amazon S3 + CloudFront** | Host the React SPA and proxy `/api/*` to API Gateway (ADR-010) | HTTPS, CDN with India edges, one origin → no CORS; one CDK construct (Amplify Hosting is an equivalent alternative) |
 | **Amazon SQS** | Dead-letter queue for async Lambda failures | No silent failures |
 | **Amazon CloudWatch** | Logs, metrics (EMF), one dashboard, alarms | Show it in the video for "Built on AWS" depth |
 | **AWS Budgets** | USD 5 / 20 alerts | Protect credits |
@@ -245,6 +245,7 @@ Static data (timetable, station profiles, scenarios) is **bundled JSON** in the 
 ---
 
 ## 7. API contract (HTTP API, JSON, zod-validated in `packages/contracts`)
+All paths below are served under the **`/api` prefix** (e.g. `GET /api/health`, `POST /api/trips`); CloudFront forwards `/api/*` unchanged (ADR-010).
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
@@ -292,7 +293,7 @@ interface ObservationProvider {
 **Replay scenarios (ship all four; each is also a test fixture):**
 | ID | Story | Expected behaviour |
 |---|---|---|
-| `fog-classic` | Leg 1 delay grows 20 → 95 min in dense fog; leg 2 on time | WATCH → AT_RISK alert (confirmed) → LIKELY_MISSED alert with alternatives |
+| `fog-classic` | Leg 1 delay grows 5 → 85 min in thick fog; leg 2 on time | AT_RISK alert (confirmed) → LIKELY_MISSED alert with alternatives → MISSED alert |
 | `both-late` | Leg 1 +80 min, but leg 2 also +70 min (fresh reports) | Stays WATCH; **no** alert (naive rule would false-alarm) |
 | `gone-quiet` | Leg 1 stops reporting for 50 min near transfer | DATA_QUIET alert once; chance falls as staleness grows |
 | `recovery` | Leg 1 at risk, then makes up time | AT_RISK alert → BACK_ON_TRACK sent exactly once |
@@ -303,7 +304,7 @@ interface ObservationProvider {
 - **IAM least privilege** per function (CDK grants: `table.grantReadWriteData(evaluator)`, `topic.grantPublish(notifier)` etc.; scheduler role can only invoke `evaluator`).
 - **Tokens:** `editToken` = 128-bit random, stored as SHA-256 hash; compared in constant time. `viewToken` separate so sharing doesn't grant edit.
 - **Input validation** with zod at the edge; reject unknown fields.
-- **CORS:** allow only the CloudFront domain (+ `http://localhost:5173` in dev stage).
+- **CORS:** not needed in production: the browser only talks to the CloudFront origin, which proxies `/api/*` (ADR-010). The API keeps a CORS rule for `http://localhost:5173` only.
 - **Secrets:** SSM Parameter Store SecureString; never in env files committed to git; `.env.example` only.
 - **Email abuse:** max 3 emails per trip; API throttling; SNS confirmation is required by AWS anyway (prevents spamming strangers).
 - **PII:** emails masked in API responses (`a***@gmail.com`); TTL deletes everything 7 days after the journey.
@@ -363,3 +364,4 @@ CDK stacks: `Ouroboros-<stage>-Data` (table), `Ouroboros-<stage>-Backend` (lambd
 | 006 | No auth; view/edit tokens | Cognito — adds friction for a 60-second flow |
 | 007 | S3 + CloudFront via CDK | Amplify Hosting — equally good; CDK keeps everything in one deploy |
 | 008 | Polling the trip API (15 s) instead of WebSockets | API Gateway WebSockets / AppSync — more moving parts for little demo value |
+| 010 | Same-origin `/api/*` through CloudFront | Separate API domain + CORS — creates a cross-stack dependency cycle |

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { copy } from '../copy/en';
-import { API_BASE_URL, getHealth } from '../lib/api';
+import { API_AVAILABLE, getHealth } from '../lib/api';
 
 type ApiStatus = 'unknown' | 'online' | 'offline';
 
@@ -8,7 +8,7 @@ export function Footer() {
   const [status, setStatus] = useState<ApiStatus>('unknown');
 
   useEffect(() => {
-    if (!API_BASE_URL) return;
+    if (!API_AVAILABLE) return;
     const controller = new AbortController();
     getHealth(controller.signal)
       .then(() => setStatus('online'))

@@ -12,7 +12,8 @@ You're taking two trains home and the first one is running late in fog. Ouroboro
 | [PRD](docs/PRD.md) | Problem, personas, user stories, the alert engine spec, scope, risks |
 | [Architecture](docs/ARCHITECTURE.md) | AWS design, data model, API, events, security, observability |
 | [Rules](docs/RULES.md) | How we work: git, code standards, testing, DoD, hackathon compliance |
-| [Phases](docs/PHASES.md) | Hour-by-hour plan, milestones, video script, submission checklist |
+| [Phases](docs/PHASES.md) | Timeline, milestones, **status board**, dependency map, cut order |
+| [Playbooks](docs/playbooks/) | Step-by-step guide per phase: files, signatures, test cases, commands, done-when |
 | [Design](docs/DESIGN.md) | UX, screens, design tokens, copy, accessibility |
 | [Memory](docs/MEMORY.md) | Decisions (ADRs), assumptions, open questions, learnings |
 
@@ -24,8 +25,8 @@ Requires Node 24 (`.nvmrc`). AWS CLI v2 + credentials only for deploying.
 ```bash
 npm ci
 npm run check          # format, lint, typecheck, test, cdk synth (same as CI)
-npm run dev            # web on http://localhost:5173 (set VITE_API_BASE_URL in apps/web/.env to see API status)
-npm run deploy -- -c stage=dev   # needs an AWS profile; first time: npm run bootstrap -w @ouroboros/infra
+npm run dev            # web on http://localhost:5173 (set VITE_API_PROXY_TARGET in apps/web/.env.local to use a deployed API)
+cd infra; npx cdk deploy --all -c stage=dev --profile ouroboros-dev   # AWS setup: docs/playbooks/phase-0-setup.md
 ```
 
 ## Repo layout

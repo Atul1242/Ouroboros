@@ -18,7 +18,7 @@ export interface BackendStackProps extends StackProps {
 }
 
 /**
- * Phase 0: api Lambda + HTTP API with GET /health.
+ * Phase 0: api Lambda + HTTP API with GET /api/health.
  * Phase 2 adds: evaluator, notifier, reconciler, Scheduler group + role, event bus + rule, SNS, DLQ.
  */
 export class BackendStack extends Stack {
@@ -63,7 +63,7 @@ export class BackendStack extends Stack {
 
     const apiIntegration = new HttpLambdaIntegration('ApiIntegration', apiFn);
     httpApi.addRoutes({
-      path: '/health',
+      path: '/api/health',
       methods: [apigwv2.HttpMethod.GET],
       integration: apiIntegration,
     });
