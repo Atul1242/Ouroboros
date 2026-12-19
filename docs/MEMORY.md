@@ -14,15 +14,17 @@ The single place for **context, decisions, assumptions, open questions and learn
 - **Competition:** a GitHub search on 19 Dec found **10+ public "fog-mode" repos** from other teams, most with the same 4 services and SNS email. → We must win on **the engine's honesty (staleness, both-trains-late, personal walk time, hysteresis), the UX, and the video**, not on the service list.
 
 ## 2. Team (fill in)
-| Role | Name | GitHub | Strengths |
+| Person | Name | GitHub | Owns (see PHASES.md §0) |
 |---|---|---|---|
-| Lead + A (core) | | | |
-| B (AWS) | | | |
-| C (web) | | | |
-| D (QA/video) | | | |
+| P1 (lead) | Atul | Atul1242 | AWS account + backend, freeze, submission |
+| P2 | | | Core engine + data, then pure backend pieces, scenario QA, README, writeup |
+| P3 | | | Web UI, frontend stack, hallway test, video |
 
 ## 3. Decision log (ADRs)
 Format: **ADR-NNN — title** · date · status · context → decision → consequences.
+
+**ADR-011 — Replay-only for v1 (team of 3)** · 19 Dec 22:50 · Accepted
+Context: 3 people, ~22 h left, timeline already ~5 h behind. Decision: skip the live-data spike (0.8) and live provider (2.12). Form-created trips are LIVE but schedule-only, with an honest "live feed not connected yet" note; Fog Replay demonstrates the engine. Consequence: saves ~2 h on the critical path; the provider adapter interface stays, so live data is a roadmap item.
 
 **ADR-010 — Same-origin `/api` behind CloudFront** · 19 Dec · Accepted
 Context: the frontend needs the API URL and the API needs the frontend origin for CORS, which creates a cross-stack cycle. Decision: every API route lives under `/api/*`; CloudFront proxies `/api/*` to API Gateway (no caching) and serves the SPA from S3; in dev, Vite proxies `/api` to `VITE_API_PROXY_TARGET`. Consequence: no CORS in production, no build-time API URL, one origin to share. SPA fallback uses a CloudFront Function (not `errorResponses`, which would also rewrite API 404s).
@@ -105,6 +107,7 @@ Context: Node 24 installed locally; Lambda supports `nodejs24.x` since Nov 2025.
 - AWS: EventBridge Scheduler delete-after-completion (AWS Compute Blog, 2023) · Lambda Node.js 24 runtime (Nov 2025) · SNS/End User Messaging India DLT requirements (AWS docs)
 
 ## 10. Changelog of planning docs
+- 19 Dec 2026 ~22:50 IST — Re-planned for a team of 3 (PHASES.md §0): roles P1/P2/P3, hour-by-hour plan, rebased milestones (M1 Sun 11:00, M2 Sun 14:00), cuts, ADR-011.
 - 19 Dec 2026 ~17:30 IST — PHASES.md became an overview + status board + dependency map; step-by-step playbooks added in `docs/playbooks/` (phase 0–5). ADR-010 (`/api` same-origin). Email stop link replaced by SNS's built-in unsubscribe link.
 - 19 Dec 2026 ~16:30 IST — v1.0 of PRD, ARCHITECTURE, RULES, PHASES, DESIGN, MEMORY created.
 
