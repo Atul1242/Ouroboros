@@ -1,0 +1,106 @@
+# Memory — shared project brain
+
+The single place for **context, decisions, assumptions, open questions and learnings**. Humans and AI assistants: read this before starting a task; append to it when you decide or learn something. Newest entries at the top of each section. Keep entries short and dated (IST).
+
+---
+
+## 1. Context in 60 seconds
+- **Event:** WeMakeDevs × AWS Winter Hacks 2026 — online, India, 17–20 Dec 2026. Form closes **midnight IST Sun 20 Dec**. Teams of 1–4, students in India.
+- **Problem picked:** *Fog Mode* — two-leg train trip, first train late in fog → warn if the connection is at risk + suggest next service. Hard part: *when* to alert with patchy updates and variable platform-change time.
+- **Our product:** *Pakad* — confidence-aware connection watcher with Fog Replay. See `PRD.md`.
+- **Judging:** Idea & impact · Built on AWS (mandatory for prizes) · Design & usability · Execution (working > complete) · 3-min recorded video (no live demo).
+- **Submission:** public repo + YouTube video ≤ 3 min + writeup (problem, build, where AWS fits, **AI tools used**).
+- **Prizes:** 1st USD 3,000 credits; 2nd–8th USD 1,000 credits each. Separate Amazon interview fast-track for top 10 students (2027/2028 grads).
+- **Competition:** a GitHub search on 19 Dec found **10+ public "fog-mode" repos** from other teams, most with the same 4 services and SNS email. → We must win on **the engine's honesty (staleness, both-trains-late, personal walk time, hysteresis), the UX, and the video**, not on the service list.
+
+## 2. Team (fill in)
+| Role | Name | GitHub | Strengths |
+|---|---|---|---|
+| Lead + A (core) | | | |
+| B (AWS) | | | |
+| C (web) | | | |
+| D (QA/video) | | | |
+
+## 3. Decision log (ADRs)
+Format: **ADR-NNN — title** · date · status · context → decision → consequences.
+
+**ADR-008 — Poll trip API every 15 s (3 s in replay)** · 19 Dec · Accepted
+Context: need live-ish UI. Decision: React Query polling. Consequence: simple; small cost; WebSockets is roadmap.
+
+**ADR-007 — Frontend on S3 + CloudFront via CDK** · 19 Dec · Accepted
+Context: one-command deploy. Alternative Amplify Hosting is equivalent; switch if CDK frontend stack fights us. Local build is acceptable to judges as last resort.
+
+**ADR-006 — No user accounts** · 19 Dec · Accepted
+Context: 60-second onboarding target. Decision: ULID trip id + view token + edit token (hashed). Consequence: lose cross-device "my trips" list — fine for v1.
+
+**ADR-005 — Replay provider first; live provider optional** · 19 Dec · Accepted
+Context: no official free Indian Railways live API; scraping NTES is a ToS/legal risk. Decision: deterministic `ReplayProvider` is first-class and labelled "Simulated"; `RailRadarProvider` only if a legal key works by Phase 2. Consequence: demo is reliable and honest; we explain the adapter in the video.
+
+**ADR-004 — Email alerts via SNS (no SMS in v1)** · 19 Dec · Accepted
+Context: SNS SMS to India needs TRAI DLT entity + template registration. Decision: SNS email with per-trip filter policy. Consequence: email confirmation step; SMS = config + registration later.
+
+**ADR-003 — EventBridge Scheduler (per-trip, self-rescheduling) + 5-min reconciler rule** · 19 Dec · Accepted
+Context: need adaptive evaluation cadence. Decision: evaluator creates its next one-time schedule (`ActionAfterCompletion: DELETE`) via SDK at runtime; reconciler rule as safety net. Fallback if Scheduler blocks us > 60 min: single `rate(1 minute)` rule sweeper over GSI1. Note: one community post claims CloudFormation lacked `ActionAfterCompletion` on `AWS::Scheduler::Schedule` — irrelevant because we create schedules with the SDK, not CFN.
+
+**ADR-002 — AWS CDK (TypeScript) for IaC** · 19 Dec · Accepted
+
+**ADR-001 — TypeScript end-to-end, npm workspaces monorepo, Node 24 (`nodejs24.x`, arm64)** · 19 Dec · Accepted
+Context: Node 24 installed locally; Lambda supports `nodejs24.x` since Nov 2025. One language for web, Lambda, CDK, shared contracts.
+
+## 4. Assumptions (validate or kill)
+| # | Assumption | How to validate | Status |
+|---|---|---|---|
+| AS-1 | Users accept email alerts (vs SMS/WhatsApp) for a hackathon v1 | ask 3 friends | open |
+| AS-2 | Heuristic constants in PRD §6.3 produce sensible states for all 4 scenarios | scenario tests | open |
+| AS-3 | Walk time at NDLS 12–20 min with luggage | ask anyone who's changed trains at NDLS; adjust station profile | open |
+| AS-4 | Open-Meteo `visibility` is available for North India hourly | one real call in Phase 2 | open |
+| AS-5 | SNS email confirmation won't confuse viewers | show it once in the video | open |
+| AS-6 | Judges value honest simulation over flaky "live" data | — (bet) | accepted |
+
+## 5. Open questions
+- [ ] Final product name — keep **Pakad**? (alternatives: *Dhundh*, *Jodi*, *Connect-Kar*). Decide by Sat 18:00.
+- [ ] Licence for the public repo — MIT? (team decision before going public)
+- [ ] Who owns the AWS account and pays if credits run out? (keep budget alarm)
+- [ ] Will we attempt the RailRadar spike (Phase 0.8)? Who?
+- [ ] Hindi copy: anyone fluent willing to review strings?
+
+## 6. Parking lot (good ideas, NOT for v1)
+- WhatsApp / SMS (DLT) channel as another EventBridge rule target
+- PNR import to auto-fill legs
+- Different-station interchanges (NDLS ↔ NZM / ANVT) with metro/auto time
+- Learn delay growth from logged observations (DynamoDB → S3 → Athena) instead of heuristic constants
+- "Wait or switch?" recommendation with ticket-cost awareness
+- Crowd-sourced "platform announced" reports from users at the station
+- Station walk-time map per platform pair
+- Amazon Bedrock to turn the "why" into a friendly voice note in Hindi (only if it doesn't distract from the core)
+
+## 7. Learnings / gotchas (append as you hit them)
+- *(19 Dec)* AWS CLI and CDK are not installed on the lead's laptop yet — Phase 0.4.
+- EventBridge Scheduler `at()` expressions are UTC unless `ScheduleExpressionTimezone` is set; minimum granularity 1 minute.
+- SNS email is **plain text** — design emails as text.
+- Open-Meteo free tier is non-commercial and needs CC BY 4.0 attribution (footer).
+
+## 8. AI tools used (required in writeup — keep updated)
+| Tool | Used for | By |
+|---|---|---|
+| Claude Code (Claude Opus) | research, PRD/architecture/plan docs, repo setup | lead |
+| | | |
+
+## 9. Research sources
+- Hackathon overview & rules: https://www.wemakedevs.org/aws/winter · https://www.wemakedevs.org/aws/winter/rules · https://www.wemakedevs.org/aws/rules
+- Fog delay news (Dec 2025): The Week 22 Dec 2025; AIR (newsonair.gov.in) 23 & 28–30 Dec 2025; Asianet (up to 8 h delays)
+- Indian Railways data: datameet/railways (CC0, stations + older schedules) · RailRadar docs (railradar.in/docs, vendor claims free tier) · no official NTES API
+- Weather: open-meteo.com (free non-commercial, CC BY 4.0, hourly visibility)
+- AWS: EventBridge Scheduler delete-after-completion (AWS Compute Blog, 2023) · Lambda Node.js 24 runtime (Nov 2025) · SNS/End User Messaging India DLT requirements (AWS docs)
+
+## 10. Changelog of planning docs
+- 19 Dec 2026 ~16:30 IST — v1.0 of PRD, ARCHITECTURE, RULES, PHASES, DESIGN, MEMORY created.
+
+---
+
+## 11. 🔒 PRIVATE — delete this section before the repo goes public
+- Lead's local checkout: `C:\Users\asatu\Projects\pakad-fog-mode` (`C:\Users\Projects` is admin-only on that laptop)
+- AWS account ID: _(fill in)_
+- AWS account owner / billing contact: _(fill in)_
+- Demo inbox used for SNS alerts: _(fill in)_
+- Team phone numbers / chat links: _(do not put them here — keep in the team chat)_
