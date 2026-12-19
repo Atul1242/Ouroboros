@@ -107,11 +107,11 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ⛔ blocked · ✂️
 | 1.1 | `math.ts` normal CDF + helpers | A | 20m | 0.5 | ✅ |
 | 1.2 | `transfer.ts` walk time | A | 20m | 1.1 | ✅ |
 | 1.3 | `fog.ts` visibility → level | A | 15m | none | ✅ |
-| 1.4 | `riskEngine.ts` `assess()` | A | 90m | 1.1–1.3 | ⬜ |
-| 1.5 | `alertPolicy.ts` `decideAlert()` | A | 75m | 1.4 types | ⬜ |
-| 1.6 | `cadence.ts` `nextCheckDelayMin()` | A | 15m | 1.4 types | ⬜ |
+| 1.4 | `riskEngine.ts` `assess()` | A | 90m | 1.1–1.3 | ✅ |
+| 1.5 | `alertPolicy.ts` `decideAlert()` | A | 75m | 1.4 types | ✅ |
+| 1.6 | `cadence.ts` `nextCheckDelayMin()` | A | 15m | 1.4 types | ✅ |
 | 1.7 | `alternatives.ts` | A | 40m | 1.1, 1.8 | ⬜ |
-| 1.8 | Seed timetable + loader | D | 60m | none | ⬜ |
+| 1.8 | Seed timetable + loader | D | 60m | none | ✅ |
 | 1.9 | 4 replay scenarios (JSON) | D | 60m | 1.8 | ⬜ |
 | 1.10 | `simulate()` + scenario tests + CLI | A+D | 45m | 1.4, 1.5, 1.9 | ⬜ |
 | 2.1 | AWS SDK deps, keys, Dynamo repository | B | 60m | 0.7 | ⬜ |

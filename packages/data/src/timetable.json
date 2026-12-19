@@ -1,0 +1,110 @@
+{
+  "note": "Illustrative timetable for the hackathon demo. Verify against NTES/IRCTC before claiming real times.",
+  "trains": [
+    {
+      "trainNo": "99001",
+      "name": "CDG–NDLS Shatabdi (illustrative)",
+      "stops": [
+        { "code": "CDG", "arr": null, "dep": "10:00", "day": 0 },
+        { "code": "UMB", "arr": "10:45", "dep": "10:47", "day": 0 },
+        { "code": "KKDE", "arr": "11:25", "dep": "11:27", "day": 0 },
+        { "code": "PNP", "arr": "12:15", "dep": "12:17", "day": 0 },
+        { "code": "SNP", "arr": "12:55", "dep": "12:57", "day": 0 },
+        { "code": "NDLS", "arr": "13:40", "dep": null, "day": 0 }
+      ]
+    },
+    {
+      "trainNo": "99002",
+      "name": "NDLS–PRYJ Express (illustrative)",
+      "stops": [
+        { "code": "NDLS", "arr": null, "dep": "15:10", "day": 0 },
+        { "code": "GZB", "arr": "15:40", "dep": "15:42", "day": 0 },
+        { "code": "ALJN", "arr": "17:00", "dep": "17:02", "day": 0 },
+        { "code": "CNB", "arr": "20:10", "dep": "20:15", "day": 0 },
+        { "code": "PRYJ", "arr": "22:15", "dep": null, "day": 0 }
+      ]
+    },
+    {
+      "trainNo": "99003",
+      "name": "NDLS–PRYJ Evening SF (illustrative)",
+      "stops": [
+        { "code": "NDLS", "arr": null, "dep": "16:00", "day": 0 },
+        { "code": "CNB", "arr": "21:10", "dep": "21:15", "day": 0 },
+        { "code": "PRYJ", "arr": "23:20", "dep": null, "day": 0 }
+      ]
+    },
+    {
+      "trainNo": "99004",
+      "name": "NDLS–PRYJ Night Mail (illustrative)",
+      "stops": [
+        { "code": "NDLS", "arr": null, "dep": "17:30", "day": 0 },
+        { "code": "GZB", "arr": "18:05", "dep": "18:07", "day": 0 },
+        { "code": "ALJN", "arr": "19:30", "dep": "19:32", "day": 0 },
+        { "code": "CNB", "arr": "22:45", "dep": "22:50", "day": 0 },
+        { "code": "PRYJ", "arr": "01:05", "dep": null, "day": 1 }
+      ]
+    },
+    {
+      "trainNo": "99005",
+      "name": "NDLS–PRYJ Late Express (illustrative)",
+      "stops": [
+        { "code": "NDLS", "arr": null, "dep": "19:45", "day": 0 },
+        { "code": "CNB", "arr": "01:00", "dep": "01:05", "day": 1 },
+        { "code": "PRYJ", "arr": "03:15", "dep": null, "day": 1 }
+      ]
+    },
+    {
+      "trainNo": "99101",
+      "name": "ASR–NDLS Morning SF (illustrative)",
+      "stops": [
+        { "code": "ASR", "arr": null, "dep": "06:00", "day": 0 },
+        { "code": "JUC", "arr": "07:10", "dep": "07:15", "day": 0 },
+        { "code": "LDH", "arr": "08:05", "dep": "08:10", "day": 0 },
+        { "code": "UMB", "arr": "09:45", "dep": "09:50", "day": 0 },
+        { "code": "PNP", "arr": "11:10", "dep": "11:12", "day": 0 },
+        { "code": "NDLS", "arr": "12:30", "dep": null, "day": 0 }
+      ]
+    },
+    {
+      "trainNo": "99102",
+      "name": "NDLS–LKO Express (illustrative)",
+      "stops": [
+        { "code": "NDLS", "arr": null, "dep": "14:00", "day": 0 },
+        { "code": "GZB", "arr": "14:35", "dep": "14:37", "day": 0 },
+        { "code": "MB", "arr": "16:50", "dep": "16:55", "day": 0 },
+        { "code": "BE", "arr": "18:10", "dep": "18:12", "day": 0 },
+        { "code": "LKO", "arr": "21:15", "dep": null, "day": 0 }
+      ]
+    },
+    {
+      "trainNo": "99103",
+      "name": "NDLS–LKO Tejas (illustrative)",
+      "stops": [
+        { "code": "NDLS", "arr": null, "dep": "15:30", "day": 0 },
+        { "code": "CNB", "arr": "20:20", "dep": "20:25", "day": 0 },
+        { "code": "LKO", "arr": "21:45", "dep": null, "day": 0 }
+      ]
+    },
+    {
+      "trainNo": "99104",
+      "name": "NDLS–LKO Evening Mail (illustrative)",
+      "stops": [
+        { "code": "NDLS", "arr": null, "dep": "17:15", "day": 0 },
+        { "code": "MB", "arr": "20:05", "dep": "20:10", "day": 0 },
+        { "code": "BE", "arr": "21:25", "dep": "21:27", "day": 0 },
+        { "code": "LKO", "arr": "00:40", "dep": null, "day": 1 }
+      ]
+    },
+    {
+      "trainNo": "99105",
+      "name": "NDLS–LKO Night Express (illustrative)",
+      "stops": [
+        { "code": "NDLS", "arr": null, "dep": "20:30", "day": 0 },
+        { "code": "GZB", "arr": "21:05", "dep": "21:07", "day": 0 },
+        { "code": "MB", "arr": "23:20", "dep": "23:25", "day": 0 },
+        { "code": "BE", "arr": "00:40", "dep": "00:42", "day": 1 },
+        { "code": "LKO", "arr": "03:50", "dep": null, "day": 1 }
+      ]
+    }
+  ]
+}
