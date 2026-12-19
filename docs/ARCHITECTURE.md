@@ -116,7 +116,8 @@ interface Trip {
   legs: [Leg, Leg];
   interchange: StationCode;           // legs[0].to === legs[1].from (v1)
   profile: TransferProfile;
-  clock: { mode: ClockMode; scenarioId?: string; speed?: number; startedAt?: ISO; offsetMin?: number };
+  clock: { mode: 'LIVE' }
+       | { mode: 'REPLAY'; scenarioId: string; simEpoch: ISO; startedAt: ISO; speed: number; offsetMin: number; pausedAt?: ISO };
   status: 'ACTIVE' | 'DONE' | 'STOPPED';
   nextCheckAt: ISO;
   createdAt: ISO;

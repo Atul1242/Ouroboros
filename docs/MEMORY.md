@@ -78,6 +78,11 @@ Context: Node 24 installed locally; Lambda supports `nodejs24.x` since Nov 2025.
 - Amazon Bedrock to turn the "why" into a friendly voice note in Hindi (only if it doesn't distract from the core)
 
 ## 7. Learnings / gotchas (append as you hit them)
+- *(19 Dec)* TypeScript is pinned to **~6.0** — `latest` is 7.x, but typescript-eslint 8.x only supports `<6.1`. Don't bump without checking.
+- *(19 Dec)* `infra` is a **CommonJS** package (no `"type": "module"`) because aws-cdk-lib is CJS; every other workspace is ESM. Lambdas are bundled to ESM (`index.mjs`) with a `createRequire` banner.
+- *(19 Dec)* Internal packages export TypeScript source directly (`exports: ./src/index.ts`); Vite, Vitest and esbuild compile them — no build step for packages.
+- *(19 Dec)* npm 11 warns that esbuild's install script isn't in `allowScripts`; bundling still works (platform binary comes from optional deps).
+- *(19 Dec)* First CDK synth in a test takes ~8 s (cold aws-cdk-lib load) → infra `testTimeout` is 30 s.
 - *(19 Dec)* AWS CLI and CDK are not installed on the lead's laptop yet — Phase 0.4.
 - EventBridge Scheduler `at()` expressions are UTC unless `ScheduleExpressionTimezone` is set; minimum granularity 1 minute.
 - SNS email is **plain text** — design emails as text.

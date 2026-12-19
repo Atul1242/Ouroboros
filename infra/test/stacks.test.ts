@@ -1,0 +1,83 @@
+import { App } from 'aws-cdk-lib';
+import { Match, Template } from 'aws-cdk-lib/assertions';
+import { describe, expect, it } from 'vitest';
+import { BackendStack } from '../lib/backend-stack';
+import { getStageConfig } from '../lib/config';
+import { DataStack } from '../lib/data-stack';
+
+function synth(stage = 'dev') {
+  // Skip esbuild bundling in unit tests: we assert on infrastructure, not on bundles.
+  const app = new App({ context: { 'aws:cdk:bundling-stacks': [] } });
+  const config = getStageConfig(stage);
+  const env = { region: 'ap-south-1' };
+  const data = new DataStack(app, 'Data', { env, config });
+  const backend = new BackendStack(app, 'Backend', { env, config, table: data.table });
+  return { data: Template.fromStack(data), backend: Template.fromStack(backend) };
+}
+
+describe('DataStack', () => {
+  it('creates the single table with TTL, PITR and the sparse GSI1', () => {
+    const { data } = synth();
+    data.hasResourceProperties('AWS::DynamoDB::GlobalTable', {
+      TableName: 'ouroboros-dev-main',
+      BillingMode: 'PAY_PER_REQUEST',
+      TimeToLiveSpecification: { AttributeName: 'expiresAt', Enabled: true },
+      KeySchema: [
+        { AttributeName: 'PK', KeyType: 'HASH' },
+        { AttributeName: 'SK', KeyType: 'RANGE' },
+      ],
+      GlobalSecondaryIndexes: [
+        Match.objectLike({
+          IndexName: 'GSI1',
+          KeySchema: [
+            { AttributeName: 'GSI1PK', KeyType: 'HASH' },
+            { AttributeName: 'GSI1SK', KeyType: 'RANGE' },
+          ],
+        }),
+      ],
+      Replicas: [
+        Match.objectLike({
+          PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true },
+        }),
+      ],
+    });
+  });
+
+  it('retains data only in the demo stage', () => {
+    expect(JSON.stringify(synth('dev').data.toJSON())).toContain('"DeletionPolicy":"Delete"');
+    expect(JSON.stringify(synth('demo').data.toJSON())).toContain('"DeletionPolicy":"Retain"');
+  });
+});
+
+describe('BackendStack', () => {
+  it('runs the api Lambda on Node 24, arm64, with X-Ray and stage env', () => {
+    const { backend } = synth();
+    backend.hasResourceProperties('AWS::Lambda::Function', {
+      FunctionName: 'ouroboros-dev-api',
+      Runtime: 'nodejs24.x',
+      Architectures: ['arm64'],
+      TracingConfig: { Mode: 'Active' },
+      Environment: {
+        Variables: Match.objectLike({ STAGE: 'dev', POWERTOOLS_SERVICE_NAME: 'ouroboros-api' }),
+      },
+    });
+  });
+
+  it('exposes GET /health on an HTTP API with throttling and restricted CORS', () => {
+    const { backend } = synth();
+    backend.hasResourceProperties('AWS::ApiGatewayV2::Route', { RouteKey: 'GET /health' });
+    backend.hasResourceProperties('AWS::ApiGatewayV2::Stage', {
+      DefaultRouteSettings: { ThrottlingBurstLimit: 20, ThrottlingRateLimit: 10 },
+    });
+    backend.hasResourceProperties('AWS::ApiGatewayV2::Api', {
+      CorsConfiguration: Match.objectLike({ AllowOrigins: ['http://localhost:5173'] }),
+    });
+  });
+
+  it('never grants wildcard actions', () => {
+    const { backend } = synth();
+    const policies = backend.findResources('AWS::IAM::Policy');
+    const actions = JSON.stringify(policies);
+    expect(actions).not.toContain('"Action":"*"');
+  });
+});
