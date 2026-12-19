@@ -17,8 +17,8 @@ The single place for **context, decisions, assumptions, open questions and learn
 | Person | Name | GitHub | Owns (see PHASES.md §0) |
 |---|---|---|---|
 | P1 (lead) | Atul | Atul1242 | AWS account + backend, freeze, submission |
-| P2 | | | Core engine + data, then pure backend pieces, scenario QA, README, writeup |
-| P3 | | | Web UI, frontend stack, hallway test, video |
+| P2 | Harish | Core engine + data, then pure backend pieces, scenario QA, README, writeup |
+| P3 | Chaitanya | Web UI, frontend stack, hallway test, video |
 
 ## 3. Decision log (ADRs)
 Format: **ADR-NNN — title** · date · status · context → decision → consequences.
