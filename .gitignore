@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+
+# Builds
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# AWS CDK
+cdk.out/
+cdk.context.json
+
+# Secrets and local config (NEVER commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.aws/
+
+# Private team notes: keep out of the public repo
+private/
+docs/private/
+
+# Editors / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Demo recordings (upload to YouTube, don't commit)
+*.mp4
+*.mov
