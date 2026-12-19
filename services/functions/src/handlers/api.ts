@@ -14,7 +14,7 @@ type Route = (event: APIGatewayProxyEventV2) => Promise<APIGatewayProxyStructure
 
 /** Route table keyed by API Gateway HTTP API `routeKey` ("METHOD /path"). Phase 2 adds trip routes. */
 const routes: Record<string, Route> = {
-  'GET /health': async () => {
+  'GET /api/health': async () => {
     const body: HealthResponse = {
       status: 'ok',
       service: 'ouroboros-api',

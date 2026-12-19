@@ -24,6 +24,9 @@ The single place for **context, decisions, assumptions, open questions and learn
 ## 3. Decision log (ADRs)
 Format: **ADR-NNN — title** · date · status · context → decision → consequences.
 
+**ADR-010 — Same-origin `/api` behind CloudFront** · 19 Dec · Accepted
+Context: the frontend needs the API URL and the API needs the frontend origin for CORS, which creates a cross-stack cycle. Decision: every API route lives under `/api/*`; CloudFront proxies `/api/*` to API Gateway (no caching) and serves the SPA from S3; in dev, Vite proxies `/api` to `VITE_API_PROXY_TARGET`. Consequence: no CORS in production, no build-time API URL, one origin to share. SPA fallback uses a CloudFront Function (not `errorResponses`, which would also rewrite API 404s).
+
 **ADR-009 — Project and repo name: Ouroboros** · 19 Dec · Accepted
 Context: team chose the name. Decision: product, repo (`Atul1242/Ouroboros`) and AWS resource prefix (`ouroboros-<stage>-…`) all use *Ouroboros*. Story for the video: the serpent holding its own tail = the evaluator that schedules its own next check via EventBridge Scheduler. The lead's local folder is still named `pakad-fog-mode` (harmless).
 
@@ -102,6 +105,7 @@ Context: Node 24 installed locally; Lambda supports `nodejs24.x` since Nov 2025.
 - AWS: EventBridge Scheduler delete-after-completion (AWS Compute Blog, 2023) · Lambda Node.js 24 runtime (Nov 2025) · SNS/End User Messaging India DLT requirements (AWS docs)
 
 ## 10. Changelog of planning docs
+- 19 Dec 2026 ~17:30 IST — PHASES.md became an overview + status board + dependency map; step-by-step playbooks added in `docs/playbooks/` (phase 0–5). ADR-010 (`/api` same-origin). Email stop link replaced by SNS's built-in unsubscribe link.
 - 19 Dec 2026 ~16:30 IST — v1.0 of PRD, ARCHITECTURE, RULES, PHASES, DESIGN, MEMORY created.
 
 ---

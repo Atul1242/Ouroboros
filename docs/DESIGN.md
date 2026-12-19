@@ -134,7 +134,7 @@ Next options from New Delhi to Prayagraj:
   14218  dep 17:40  (97% chance)
 
 Live status: https://<domain>/trip/<id>?t=<view>
-Stop these alerts: https://<domain>/trip/<id>/stop
+(SNS adds its own "unsubscribe" link below this footer.)
 
 — Ouroboros · Fog Replay (simulated) / Live data
 ```

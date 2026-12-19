@@ -90,7 +90,7 @@ Fog season (Dec–Feb) overlaps with winter breaks, weddings and New Year travel
 | US-6 | traveller | to see my next options if I'll miss it | Next 3 services interchange → destination after (ETA1 + walk), with departure, arrival, current delay and their own chance | P0 |
 | US-7 | judge / demo viewer | to replay a real-feeling foggy journey fast | "Try Fog Replay" button on home; picks scenario; 1-click speeds 10×/30×; Step +5 min; same engine and same AWS path as live mode | P0 |
 | US-8 | traveller | to share my trip with family | Copy read-only link; "Add another email" for alerts | P1 |
-| US-9 | traveller | to stop alerts | "Stop watching" button and unsubscribe link in every email | P0 |
+| US-9 | traveller | to stop alerts | "Stop watching" button in the app (edit token); every email carries SNS's own unsubscribe link | P0 |
 | US-10 | traveller | the app to be honest when data is missing | "Data gone quiet" state: when no update > 30 min and transfer < 60 min, we say so and show the conservative estimate | P0 |
 | US-11 | traveller | Hindi labels | Language toggle EN / हिं for key UI strings and email | P2 |
 | US-12 | traveller | browser push notifications | Web Push in addition to email | P2 |
@@ -195,7 +195,7 @@ All constants live in one config file (`packages/core/src/config.ts`) and are co
 4. **Data gone quiet**: once per trip, if the DATA_QUIET flag appears and state ≥ WATCH.
 5. **Never**: more than one non-critical alert per 15 min; more than 5 alerts per trip; the same `(state, stateVersion)` twice (DynamoDB conditional write = idempotency).
 
-Every alert contains: status, chance, one-line reason, leg-1 ETA, walk time, next 3 alternatives (if AT_RISK+), "last heard from train" time, link to trip page, stop link.
+Every alert contains: status, chance, one-line reason, leg-1 ETA, walk time, next 3 alternatives (if AT_RISK+), "last heard from train" time, link to trip page (SNS appends its own unsubscribe link).
 
 ### 6.5 Why this beats the naive rule
 Naive: `alert if d1 > (S2d − S1a − 10)`. It ignores: leg 2 also being late (common in fog → false alarms), stale data (silent failure), personal walking time, and repeats alerts every poll. Our engine handles all four, and the Fog Replay scenarios demonstrate each one (see `PHASES.md` → test scenarios).

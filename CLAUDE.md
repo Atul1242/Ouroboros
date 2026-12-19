@@ -6,7 +6,7 @@ Before any task, read:
 1. `docs/MEMORY.md` — current decisions, open questions, gotchas
 2. `docs/RULES.md` — how we work (must follow)
 3. The section of `docs/PRD.md` / `docs/ARCHITECTURE.md` / `docs/DESIGN.md` relevant to the task
-4. `docs/PHASES.md` — what phase we're in; don't build out-of-phase or out-of-scope items
+4. `docs/PHASES.md` — status board and dependencies; then the matching `docs/playbooks/phase-N-*.md` for the task you're on (follow its signatures and test lists). Don't build out-of-phase or out-of-scope items.
 
 Hard rules:
 - `packages/core` is pure TypeScript: no AWS SDK, no React, no `new Date()` (take `now` as an argument).

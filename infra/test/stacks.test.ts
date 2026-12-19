@@ -63,9 +63,9 @@ describe('BackendStack', () => {
     });
   });
 
-  it('exposes GET /health on an HTTP API with throttling and restricted CORS', () => {
+  it('exposes GET /api/health on an HTTP API with throttling and restricted CORS', () => {
     const { backend } = synth();
-    backend.hasResourceProperties('AWS::ApiGatewayV2::Route', { RouteKey: 'GET /health' });
+    backend.hasResourceProperties('AWS::ApiGatewayV2::Route', { RouteKey: 'GET /api/health' });
     backend.hasResourceProperties('AWS::ApiGatewayV2::Stage', {
       DefaultRouteSettings: { ThrottlingBurstLimit: 20, ThrottlingRateLimit: 10 },
     });

@@ -37,7 +37,7 @@ function event(routeKey: string): APIGatewayProxyEventV2 {
 
 describe('api handler', () => {
   it('GET /health returns a body matching the contract', async () => {
-    const res = await handler(event('GET /health'), context);
+    const res = await handler(event('GET /api/health'), context);
     expect(res.statusCode).toBe(200);
     const body = HealthResponseSchema.parse(JSON.parse(res.body ?? ''));
     expect(body.service).toBe('ouroboros-api');
