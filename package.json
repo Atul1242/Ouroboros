@@ -1,0 +1,42 @@
+{
+  "name": "ouroboros",
+  "private": true,
+  "description": "Ouroboros (Fog Mode): confidence-aware train connection alerts on AWS",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "packages/core",
+    "packages/contracts",
+    "packages/data",
+    "services/functions",
+    "infra",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @ouroboros/web",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "synth": "npm run synth -w @ouroboros/infra",
+    "deploy": "npm run deploy -w @ouroboros/infra",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run synth"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.0.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}

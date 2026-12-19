@@ -1,0 +1,17 @@
+{
+  "name": "@ouroboros/data",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Static data bundled into Lambdas: seed timetable, station profiles, Fog Replay scenarios.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@ouroboros/core": "*"
+  }
+}

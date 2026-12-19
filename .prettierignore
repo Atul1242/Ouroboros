@@ -1,0 +1,7 @@
+node_modules
+dist
+coverage
+cdk.out
+package-lock.json
+# Docs are hand-formatted (wide tables, diagrams); don't let Prettier reflow them.
+*.md

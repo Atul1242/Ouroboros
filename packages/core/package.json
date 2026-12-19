@@ -1,0 +1,14 @@
+{
+  "name": "@ouroboros/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pure domain core: types, risk engine, alert policy, clock. No AWS, no React, no wall-clock reads.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  }
+}

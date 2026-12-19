@@ -1,0 +1,18 @@
+{
+  "name": "@ouroboros/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "zod schemas for the HTTP API and EventBridge events, shared by web, Lambdas and tests.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@ouroboros/core": "*",
+    "zod": "^4.6.7"
+  }
+}
