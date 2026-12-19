@@ -7,7 +7,7 @@ The single place for **context, decisions, assumptions, open questions and learn
 ## 1. Context in 60 seconds
 - **Event:** WeMakeDevs × AWS Winter Hacks 2026 — online, India, 17–20 Dec 2026. Form closes **midnight IST Sun 20 Dec**. Teams of 1–4, students in India.
 - **Problem picked:** *Fog Mode* — two-leg train trip, first train late in fog → warn if the connection is at risk + suggest next service. Hard part: *when* to alert with patchy updates and variable platform-change time.
-- **Our product:** *Pakad* — confidence-aware connection watcher with Fog Replay. See `PRD.md`.
+- **Our product:** *Ouroboros* — confidence-aware connection watcher with Fog Replay. See `PRD.md`.
 - **Judging:** Idea & impact · Built on AWS (mandatory for prizes) · Design & usability · Execution (working > complete) · 3-min recorded video (no live demo).
 - **Submission:** public repo + YouTube video ≤ 3 min + writeup (problem, build, where AWS fits, **AI tools used**).
 - **Prizes:** 1st USD 3,000 credits; 2nd–8th USD 1,000 credits each. Separate Amazon interview fast-track for top 10 students (2027/2028 grads).
@@ -23,6 +23,9 @@ The single place for **context, decisions, assumptions, open questions and learn
 
 ## 3. Decision log (ADRs)
 Format: **ADR-NNN — title** · date · status · context → decision → consequences.
+
+**ADR-009 — Project and repo name: Ouroboros** · 19 Dec · Accepted
+Context: team chose the name. Decision: product, repo (`Atul1242/Ouroboros`) and AWS resource prefix (`ouroboros-<stage>-…`) all use *Ouroboros*. Story for the video: the serpent holding its own tail = the evaluator that schedules its own next check via EventBridge Scheduler. The lead's local folder is still named `pakad-fog-mode` (harmless).
 
 **ADR-008 — Poll trip API every 15 s (3 s in replay)** · 19 Dec · Accepted
 Context: need live-ish UI. Decision: React Query polling. Consequence: simple; small cost; WebSockets is roadmap.
@@ -58,7 +61,7 @@ Context: Node 24 installed locally; Lambda supports `nodejs24.x` since Nov 2025.
 | AS-6 | Judges value honest simulation over flaky "live" data | — (bet) | accepted |
 
 ## 5. Open questions
-- [ ] Final product name — keep **Pakad**? (alternatives: *Dhundh*, *Jodi*, *Connect-Kar*). Decide by Sat 18:00.
+- [x] Final product name → **Ouroboros** (ADR-009).
 - [ ] Licence for the public repo — MIT? (team decision before going public)
 - [ ] Who owns the AWS account and pays if credits run out? (keep budget alarm)
 - [ ] Will we attempt the RailRadar spike (Phase 0.8)? Who?

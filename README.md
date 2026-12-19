@@ -1,8 +1,8 @@
-# Pakad — catch your connection, even in fog
+# Ouroboros — never lose your connection, even in fog
 
 > WeMakeDevs × AWS **Winter Hacks 2026** · Problem statement: **Fog Mode**
 
-You're taking two trains home and the first one is running late in fog. Pakad watches both legs of your trip, works out the real chance you'll make the connection (allowing for patchy train updates, fog ahead, and how long *you* take to change platforms), and emails you at the last useful moment with your next train options.
+You're taking two trains home and the first one is running late in fog. Ouroboros watches both legs of your trip, works out the real chance you'll make the connection (allowing for patchy train updates, fog ahead, and how long *you* take to change platforms), and emails you at the last useful moment with your next train options.
 
 **Status:** 🛠 planning done, build in progress (Phase 0). See [`docs/PHASES.md`](docs/PHASES.md).
 

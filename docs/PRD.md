@@ -1,7 +1,7 @@
-# PRD — Pakad (Fog Mode)
+# PRD — Ouroboros (Fog Mode)
 
-> **Pakad** (पकड़, "catch / hold on to") — *catch your connection, even in fog.*
-> Working name; rename freely before submission (see `MEMORY.md` → Open questions).
+> **Ouroboros** — the serpent that holds its own tail. Every check on your trip schedules the next one (EventBridge Scheduler), a loop that never lets go of your connection, even in fog.
+> Name decided 19 Dec 2026 (see `MEMORY.md` → ADR-009).
 
 | Field | Value |
 |---|---|

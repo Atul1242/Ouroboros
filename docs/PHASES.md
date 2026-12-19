@@ -64,9 +64,9 @@ Milestones:
 | 2.1 | DynamoDB repository adapter (trip view query, put eval, conditional alert put, obs, weather cache) | handler tests |
 | 2.2 | `api` λ: routes from ARCHITECTURE §7, zod validation, token hashing, RFC 7807 errors | `curl` create + get works on `dev` |
 | 2.3 | SNS topic + subscribe with filter policy `{tripId:[id]}` on create; masked emails | confirmation email received |
-| 2.4 | Scheduler group `pakad-<stage>`, scheduler IAM role, `createNextSchedule()` adapter (`at(...)` UTC, `ActionAfterCompletion: DELETE`, flexible window OFF) | schedule visible in console, fires |
+| 2.4 | Scheduler group `ouroboros-<stage>`, scheduler IAM role, `createNextSchedule()` adapter (`at(...)` UTC, `ActionAfterCompletion: DELETE`, flexible window OFF) | schedule visible in console, fires |
 | 2.5 | `evaluator` λ: load → provider → weather → assess → persist → decide → PutEvents → reschedule; ReplayProvider wired | logs show state per run |
-| 2.6 | EventBridge bus `pakad-<stage>-events` + rule → `notifier` λ (idempotent alert put → SNS publish w/ `tripId` attribute) | **M1 email arrives** |
+| 2.6 | EventBridge bus `ouroboros-<stage>-events` + rule → `notifier` λ (idempotent alert put → SNS publish w/ `tripId` attribute) | **M1 email arrives** |
 | 2.7 | Open-Meteo adapter (3 s timeout, cache, fallback MODERATE) | unit test + one real call logged |
 | 2.8 | Reconciler λ + `rate(5 minutes)` rule + GSI1 query | delete a schedule manually → trip recovers |
 | 2.9 | DLQ (SQS) on async invocations; alarms; dashboard (Observability stack) | dashboard visible |
