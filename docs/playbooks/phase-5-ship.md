@@ -68,7 +68,7 @@ File `docs/WRITEUP.md` (also paste it into the form). Template:
    docker run --rm -v "${PWD}:/repo" zricethezav/gitleaks:latest detect --source /repo --verbose
    ```
    Must report no leaks. Also skim `git log -p` for anything personal.
-2. **Delete `docs/MEMORY.md` §11 (PRIVATE)**: account ID, API URLs that reveal the account, personal emails. Search for anything else: `git grep -nE "[0-9]{12}|@gmail\.com|asatu"`.
+2. **Check nothing private is tracked**: account details live only in the gitignored `docs/private/`. Search for anything else: `git grep -nE "[0-9]{12}|@gmail\.com|asatu"`.
 3. **History check:** if anything private was ever committed, **rotate it first**, then rewrite history (`git filter-repo`) *before* going public. Ask the team before rewriting.
 4. **LICENSE**: the team picks (MIT suggested) → add a `LICENSE` file.
 5. **Repo metadata:**

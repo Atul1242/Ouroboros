@@ -56,7 +56,7 @@ One shared AWS account for the team, owned by the lead.
    - **Fallback: IAM users:** IAM → User groups → `ouroboros-devs` with `AdministratorAccess` → one user per teammate, console access + **MFA required** → each creates **one** access key for the CLI.
    - Admin access is a conscious hackathon trade-off. The *app's* runtime roles are least-privilege (CDK grants). After the event, delete the users or the group.
 5. **Don't request extra credits.** Our whole stack is estimated well under USD 5 for the event, inside the always-free allowances and the sign-up credit. (Also, Free plan accounts aren't eligible for promotional credits; the hackathon's form at https://www.wemakedevs.org/forms/winter-hacks-credits-request is only worth it if we ever had to switch to a Paid plan.)
-6. Record the AWS account ID and owner in `docs/MEMORY.md` §11 (**PRIVATE** section, deleted before going public). Never in chat screenshots.
+6. Record the AWS account ID and owner in `docs/private/aws.md` (gitignored, never committed). Never in chat screenshots.
 
 **Done when:** each teammate can sign in to the console with MFA and see `ap-south-1`.
 
@@ -94,7 +94,7 @@ One shared AWS account for the team, owned by the lead.
    ```
    Expect `{"status":"ok","service":"ouroboros-api","stage":"dev",...}`.
 4. In the console, confirm: Lambda `ouroboros-dev-api` (Node 24, arm64), DynamoDB table `ouroboros-dev-main` with GSI1 + TTL, the log group with 14-day retention.
-5. Post the API URL in the team chat and in `docs/MEMORY.md` §11 (private section).
+5. Post the API URL in the team chat and in `docs/private/aws.md` (gitignored).
 6. For the web app: create `apps/web/.env.local` with `VITE_API_PROXY_TARGET=<ApiUrl>`, run `npm run dev`, and check the footer shows "Service online".
 
 **Done when:** steps 3 and 6 both work. **M0 reached.**

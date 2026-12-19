@@ -96,12 +96,12 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ⛔ blocked · ✂️
 |---|---|---|---|---|---|
 | 0.1 | Everyone registered + student verification started | all | 15m | none | ⬜ |
 | 0.2 | Collaborators added, team table filled | lead | 10m | none | ⬜ |
-| 0.3 | AWS account, MFA, budgets, team access | lead/B | 40m | none | ⬜ |
-| 0.4 | AWS CLI v2 + profile + `cdk bootstrap` | B | 20m | 0.3 | ⬜ |
+| 0.3 | AWS account, MFA, budgets, team access | lead/B | 40m | none | ✅ |
+| 0.4 | AWS CLI v2 + profile + `cdk bootstrap` | B | 20m | 0.3 | ✅ |
 | 0.5 | Monorepo scaffold | A+C | n/a | none | ✅ |
 | 0.6 | CI workflow | B | n/a | 0.5 | ✅ |
-| 0.7 | CDK Data + Backend stacks, `/health` Lambda | B | n/a | 0.5 | ✅ (code) |
-| 0.7b | First deploy to `dev`, `curl /api/health` | B | 20m | 0.4 | ⬜ |
+| 0.7 | CDK Data + Backend stacks, `/health` Lambda | B | n/a | 0.5 | ✅ |
+| 0.7b | First deploy to `dev`, `curl /api/health` | B | 20m | 0.4 | ✅ |
 | 0.8 | Live-data spike (RailRadar), time-boxed | D | 45m | none | ✂️ (team of 3) |
 | 0.9 | Contracts v0 | B+C | n/a | 0.5 | ✅ |
 | 1.1 | `math.ts` normal CDF + helpers | A | 20m | 0.5 | ⬜ |

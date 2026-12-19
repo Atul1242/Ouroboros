@@ -86,6 +86,8 @@ Context: Node 24 installed locally; Lambda supports `nodejs24.x` since Nov 2025.
 - Amazon Bedrock to turn the "why" into a friendly voice note in Hindi (only if it doesn't distract from the core)
 
 ## 7. Learnings / gotchas (append as you hit them)
+- *(19 Dec 23:45)* **M0 reached.** AWS account on the **Free plan** (confirmed via `aws freetier get-account-plan-state`: `FREE`, USD 100 credit). Budgets, CDK bootstrap, DynamoDB, Lambda (Node 24 arm64) and HTTP API all work on the Free plan. EventBridge Scheduler, SNS and CloudFront are still to be confirmed in Phase 2/3.
+- *(19 Dec)* CDK prints `AI agent detected` on stderr when run by an assistant; it's informational, not an error.
 - *(19 Dec)* TypeScript is pinned to **~6.0** — `latest` is 7.x, but typescript-eslint 8.x only supports `<6.1`. Don't bump without checking.
 - *(19 Dec)* `infra` is a **CommonJS** package (no `"type": "module"`) because aws-cdk-lib is CJS; every other workspace is ESM. Lambdas are bundled to ESM (`index.mjs`) with a `createRequire` banner.
 - *(19 Dec)* Internal packages export TypeScript source directly (`exports: ./src/index.ts`); Vite, Vitest and esbuild compile them — no build step for packages.
@@ -116,9 +118,5 @@ Context: Node 24 installed locally; Lambda supports `nodejs24.x` since Nov 2025.
 
 ---
 
-## 11. 🔒 PRIVATE — delete this section before the repo goes public
-- Lead's local checkout: `C:\Users\asatu\Projects\pakad-fog-mode` (`C:\Users\Projects` is admin-only on that laptop)
-- AWS account ID: _(fill in)_
-- AWS account owner / billing contact: _(fill in)_
-- Demo inbox used for SNS alerts: _(fill in)_
-- Team phone numbers / chat links: _(do not put them here — keep in the team chat)_
+## 11. 🔒 Private details
+Account ID, API URLs and alert emails live in **`docs/private/aws.md`**, which is gitignored, so they never enter git history. Ask the lead for a copy. Nothing private goes in this file.

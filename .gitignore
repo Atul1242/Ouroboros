@@ -37,3 +37,4 @@ npm-debug.log*
 # Demo recordings (upload to YouTube, don't commit)
 *.mp4
 *.mov
+cdk-outputs*.json
