@@ -1,4 +1,4 @@
-# Architecture — Pakad (Fog Mode)
+# Architecture — Ouroboros (Fog Mode)
 
 Status: **v1.0 — approved for build** · Region: **ap-south-1 (Mumbai)** · IaC: **AWS CDK (TypeScript)**
 
@@ -24,7 +24,7 @@ flowchart LR
   U[Traveller / family<br/>phone browser] -->|HTTPS| CF[CloudFront + S3<br/>React SPA]
   U -->|REST JSON| APIGW[API Gateway HTTP API]
   APIGW --> API[Lambda: api]
-  API --> DDB[(DynamoDB<br/>pakad-main)]
+  API --> DDB[(DynamoDB<br/>ouroboros-main)]
   API --> SCH[EventBridge Scheduler<br/>one-time schedules]
   API --> SNS[(SNS topic<br/>trip-alerts)]
   SCH -->|at time T| EVAL[Lambda: evaluator]
@@ -35,7 +35,7 @@ flowchart LR
   EVAL --> PROV{{Observation provider<br/>Replay / Live}}
   EVAL --> WX[Open-Meteo<br/>visibility]
   EVAL --> SCH
-  EVAL -->|ConnectionRiskChanged| BUS[EventBridge bus<br/>pakad-events]
+  EVAL -->|ConnectionRiskChanged| BUS[EventBridge bus<br/>ouroboros-events]
   BUS -->|rule: alert-worthy| NOTIFY[Lambda: notifier]
   NOTIFY --> DDB
   NOTIFY --> SNS
@@ -66,7 +66,7 @@ flowchart LR
 ## 3. Repository layout (npm workspaces monorepo)
 
 ```
-pakad-fog-mode/
+ouroboros/
 ├─ apps/
 │  └─ web/                    # React 19 + Vite + TypeScript + Tailwind SPA
 ├─ packages/
@@ -202,7 +202,7 @@ replay: realDelay = max(1 min, delay / speed)   # Scheduler granularity is 1 min
 ```
 
 ### 5.3 Notify
-EventBridge rule on `pakad-events`: `source = "pakad.evaluator"`, `detail-type = "ConnectionRiskChanged"` → `notifier`:
+EventBridge rule on `ouroboros-events`: `source = "ouroboros.evaluator"`, `detail-type = "ConnectionRiskChanged"` → `notifier`:
 1. `PutItem ALERT#<dedupeKey>` with `attribute_not_exists(PK)` → if it already exists, stop (exactly-once).
 2. Render email text (plain text; SNS email doesn't render HTML).
 3. `Publish` to SNS topic with `MessageAttributes.tripId` → only that trip's subscribers receive it.
@@ -216,7 +216,7 @@ Every 5 min: `Query GSI1 (status=ACTIVE, nextCheckAt ≤ now − 3 min)` → inv
 
 ---
 
-## 6. DynamoDB single-table design — table `pakad-main`
+## 6. DynamoDB single-table design — table `ouroboros-main`
 On-demand capacity · PITR on · TTL attribute `expiresAt` · Streams off (not needed in v1).
 
 | Entity | PK | SK | Notable attributes | TTL |
@@ -313,7 +313,7 @@ interface ObservationProvider {
 ## 10. Observability
 - **Powertools Logger** — JSON logs with `tripId`, `mode`, `state`, `pConnect`, `decision.reason` on every evaluation (the "why we did / didn't alert" is always logged).
 - **Powertools Metrics (EMF)** — `EvaluationsRun`, `AlertsSent{kind}`, `AlertsSuppressed{reason}`, `ScheduleRecovered`, `ProviderErrors`, `EvaluationLatency`.
-- **CloudWatch dashboard** `Pakad-Ops` (show 5 seconds of it in the video).
+- **CloudWatch dashboard** `Ouroboros-Ops` (show 5 seconds of it in the video).
 - **Alarms:** any Lambda `Errors > 0` over 5 min, DLQ `ApproximateNumberOfMessagesVisible > 0` → SNS ops topic (team email).
 - **X-Ray** tracing via Powertools Tracer (cheap at our volume; great architecture screenshot).
 
@@ -326,7 +326,7 @@ interface ObservationProvider {
 | `dev` | Shared team stack | `npx cdk deploy --all -c stage=dev` from any teammate with credentials |
 | `demo` | Frozen stack for video + judges | Deployed from `main` at code freeze; never redeployed during recording |
 
-CDK stacks: `Pakad-<stage>-Data` (table), `Pakad-<stage>-Backend` (lambdas, bus, rules, scheduler group, SNS, API, DLQ), `Pakad-<stage>-Frontend` (S3, CloudFront, BucketDeployment of `apps/web/dist`), `Pakad-<stage>-Observability` (dashboard, alarms).
+CDK stacks: `Ouroboros-<stage>-Data` (table), `Ouroboros-<stage>-Backend` (lambdas, bus, rules, scheduler group, SNS, API, DLQ), `Ouroboros-<stage>-Frontend` (S3, CloudFront, BucketDeployment of `apps/web/dist`), `Ouroboros-<stage>-Observability` (dashboard, alarms).
 
 **Bundling:** `NodejsFunction` (esbuild), `runtime: NODEJS_24_X`, `architecture: ARM_64`, `memorySize: 512`, `timeout: 10s` (api) / `20s` (evaluator).
 

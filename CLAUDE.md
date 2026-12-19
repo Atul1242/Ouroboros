@@ -1,6 +1,6 @@
 # CLAUDE.md — instructions for AI assistants on this repo
 
-Project: **Pakad (Fog Mode)** for WeMakeDevs × AWS Winter Hacks 2026. Deadline: midnight IST, Sun 20 Dec 2026.
+Project: **Ouroboros (Fog Mode)** for WeMakeDevs × AWS Winter Hacks 2026. Deadline: midnight IST, Sun 20 Dec 2026.
 
 Before any task, read:
 1. `docs/MEMORY.md` — current decisions, open questions, gotchas

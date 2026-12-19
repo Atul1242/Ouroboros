@@ -1,4 +1,4 @@
-# Design — Pakad (Fog Mode)
+# Design — Ouroboros (Fog Mode)
 
 Judging criterion 3: *"Would someone who isn't on your team know what to do with it?"* Every decision below serves that.
 
@@ -30,7 +30,7 @@ No nav bar beyond a logo (→ Home) and a small "How it works" link. Four routes
 ### 3.1 Home
 ```
 ┌──────────────────────────────┐
-│ ◐ Pakad                      │
+│ ◐ Ouroboros                      │
 │                              │
 │ Two trains home.             │
 │ Fog on the line.             │
@@ -136,7 +136,7 @@ Next options from New Delhi to Prayagraj:
 Live status: https://<domain>/trip/<id>?t=<view>
 Stop these alerts: https://<domain>/trip/<id>/stop
 
-— Pakad · Fog Replay (simulated) / Live data
+— Ouroboros · Fog Replay (simulated) / Live data
 ```
 Subject lines by kind: `⚠ At risk:` · `✖ Likely missed:` · `✓ Back on track:` · `… Data gone quiet:` · `✖ Missed:`. All times IST, 24-hour clock.
 

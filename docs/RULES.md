@@ -79,10 +79,10 @@ Owners decide in their area; cross-area changes need the owner's review.
 
 ### Infrastructure (infra)
 - Everything in CDK. **No console clicking** for app resources. (Exceptions: account creation, budget alarm, SNS email confirmation, SSM secrets values.)
-- Every resource name includes the stage: `pakad-<stage>-...`.
+- Every resource name includes the stage: `ouroboros-<stage>-...`.
 - `RemovalPolicy.DESTROY` for dev; `RETAIN` for the `demo` table.
 - Least-privilege grants via CDK `grant*` methods; no `*` actions or resources in hand-written policies.
-- Tag all resources: `project=pakad`, `stage=<stage>`, `owner=team`.
+- Tag all resources: `project=ouroboros`, `stage=<stage>`, `owner=team`.
 
 ---
 
