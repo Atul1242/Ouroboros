@@ -136,16 +136,16 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ⛔ blocked · ✂️
 | 3.8 | Switch mocks → real API on `dev` (**M2**) | C | 30m | 2.6, 3.7 | ⬜ |
 | 3.9 | P1: share link, add email | C | 30m | 3.8 | ⬜ |
 | 3.10 | P2: Hindi, Web Push | C | n/a | M2 | ⬜ |
-| 4.1 | Scenario acceptance on `dev` | D | 45m | M2 | ⬜ |
+| 4.1 | Scenario acceptance on `dev` | D | 45m | M2 | ✅ |
 | 4.2 | Hallway test + fixes | D+C | 45m | M2 | ⬜ |
 | 4.3 | Accessibility pass | C | 30m | M2 | ⬜ |
 | 4.4 | Email copy review | D | 20m | 2.6 | ⬜ |
-| 4.5 | Error-path matrix | B+C | 45m | M2 | ⬜ |
+| 4.5 | Error-path matrix | B+C | 45m | M2 | ✅ |
 | 4.6 | Performance + Lighthouse | C | 20m | 3.7 | ⬜ |
-| 4.7 | README + architecture image | D | 45m | none | ⬜ |
+| 4.7 | README + architecture image | D | 45m | none | ✅ |
 | 4.8 | Freeze: tag, deploy `demo`, smoke (**M3**) | B | 30m | all P0 | ⬜ |
-| 5.1 | Record + edit video | D (+all) | 2h | M3 | ⬜ |
-| 5.2 | Writeup | D | 45m | none | ⬜ |
+| 5.1 | Record + edit video | D (+all) | 2h | M3 | 🟡 |
+| 5.2 | Writeup | D | 45m | none | ✅ |
 | 5.3 | Pre-publication scrub, go public | lead | 30m | M3 | ⬜ |
 | 5.4 | Submit form (**M4**) | lead | 15m | 5.1–5.3 | ⬜ |
 

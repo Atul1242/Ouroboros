@@ -31,19 +31,20 @@ Ouroboros is named after the serpent holding its own tail: **every check on your
 | AWS service | What it does in Ouroboros |
 |---|---|
 | **Amazon EventBridge Scheduler** | One-time, self-deleting schedule per trip. The evaluator schedules its own next run, more often as the transfer gets close or the fog thickens |
-| **Amazon EventBridge** (custom bus + rule) | `ConnectionRiskChanged` events decouple deciding from notifying |
-| **AWS Lambda** (Node.js 24, Graviton) | `api`, `evaluator` (the engine), `notifier` |
-| **Amazon DynamoDB** | Single-table design: trips, legs, evaluations, exactly-once alert records, TTL for privacy |
-| **Amazon SNS** | Email alerts, one subscription per person, filtered to their trips |
+| **Amazon EventBridge** (custom bus + rules) | `ConnectionRiskChanged` events decouple deciding from notifying; a 5-minute rule runs the safety-net reconciler that restarts any trip whose schedule was lost |
+| **AWS Lambda** (Node.js 24, Graviton) | `api`, `evaluator` (the engine), `notifier`, `reconciler` |
+| **Amazon DynamoDB** | Single-table design: trips, legs, evaluations, exactly-once alert records, weather cache, TTL for privacy |
+| **Amazon SNS** | Email alerts, filtered to each trip (every trip asks for its own confirmation, so nobody can enrol someone else's address) |
 | **Amazon API Gateway** (HTTP API) | Public REST API with throttling |
 | **Amazon S3 + CloudFront** | Hosts the web app and proxies `/api/*`, so the browser sees one origin |
 | **Amazon SQS** | Dead-letter queue, so no failure is silent |
+| **Amazon CloudWatch** | Error alarms on every Lambda and the DLQ, log-based metrics (evaluations, alerts sent, schedules recovered), a dashboard |
 | **AWS CDK** (open source) | All infrastructure as typed, tested code |
 | **Powertools for AWS Lambda** (open source) | Structured logging |
 
-The risk engine is pure TypeScript with no AWS imports, covered by 160+ tests including the four replay scenarios.
+The risk engine is pure TypeScript with no AWS imports. 170 tests cover it, including the four replay scenarios (also run end to end through the API). Live trips also get forecast visibility along the route from Open-Meteo, cached for 30 minutes.
 
-**Deployment honesty:** the stack was deployed to AWS and verified end to end on 20 Dec at 00:45 IST. EventBridge Scheduler woke the evaluator six times on its own, and an alert went through EventBridge to SNS. On the morning of the deadline, our Free-plan AWS accounts were restricted by an organization policy we couldn't remove in time. So the demo runs in **local mode**: the *same* Lambda handlers in one Node process, with in-process stand-ins for Scheduler, the event bus and SNS. `cdk deploy` puts it back on AWS unchanged.
+**Deployment honesty:** the stack was deployed to AWS and verified end to end on 20 Dec 2026 at 00:02 IST. EventBridge Scheduler woke the evaluator five times on its own, and the alerts went through EventBridge to SNS as emails; `scripts/aws-proof.ps1` prints that run from CloudWatch Logs. On the morning of the deadline, our Free-plan AWS accounts were restricted by an organization policy we couldn't remove in time. So the demo runs in **local mode**: the *same* Lambda handlers in one Node process, with in-process stand-ins for Scheduler, the event bus and SNS. `cdk deploy` puts it back on AWS unchanged.
 
 ## Data honesty
 - Live Indian Railways data has no official free API, so v1 uses **Fog Replay** scenarios. The provider interface is ready for a live feed.
@@ -55,6 +56,7 @@ Live train feed, SMS via India's DLT registration, Hindi, PNR import, and learni
 
 ## AI tools we used
 - **Claude Code** (Anthropic): research, planning docs, scaffolding, backend, engine, web UI, tests and debugging, with every change reviewed by the team.
+- **OrionEdits** (Director AI editor): assembling and captioning the demo video from our own recordings and narration.
 - *(Teammates: add any other tools you used.)*
 
 ## Team
