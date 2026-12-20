@@ -104,9 +104,9 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ⛔ blocked · ✂️
 | 0.7b | First deploy to `dev`, `curl /api/health` | B | 20m | 0.4 | ✅ |
 | 0.8 | Live-data spike (RailRadar), time-boxed | D | 45m | none | ✂️ (team of 3) |
 | 0.9 | Contracts v0 | B+C | n/a | 0.5 | ✅ |
-| 1.1 | `math.ts` normal CDF + helpers | A | 20m | 0.5 | ⬜ |
-| 1.2 | `transfer.ts` walk time | A | 20m | 1.1 | ⬜ |
-| 1.3 | `fog.ts` visibility → level | A | 15m | none | ⬜ |
+| 1.1 | `math.ts` normal CDF + helpers | A | 20m | 0.5 | ✅ |
+| 1.2 | `transfer.ts` walk time | A | 20m | 1.1 | ✅ |
+| 1.3 | `fog.ts` visibility → level | A | 15m | none | ✅ |
 | 1.4 | `riskEngine.ts` `assess()` | A | 90m | 1.1–1.3 | ⬜ |
 | 1.5 | `alertPolicy.ts` `decideAlert()` | A | 75m | 1.4 types | ⬜ |
 | 1.6 | `cadence.ts` `nextCheckDelayMin()` | A | 15m | 1.4 types | ⬜ |
