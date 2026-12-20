@@ -117,6 +117,22 @@ describe('BackendStack', () => {
     });
   });
 
+  it('runs the reconciler every 5 minutes and alarms on errors and the DLQ', () => {
+    const { backend } = synth();
+    backend.hasResourceProperties('AWS::Lambda::Function', {
+      FunctionName: 'ouroboros-dev-reconciler',
+    });
+    backend.hasResourceProperties('AWS::Events::Rule', { ScheduleExpression: 'rate(5 minutes)' });
+    backend.hasResourceProperties('AWS::CloudWatch::Alarm', {
+      AlarmName: 'ouroboros-dev-dlq-not-empty',
+    });
+    backend.resourceCountIs('AWS::CloudWatch::Alarm', 5); // 4 functions + DLQ
+    backend.hasResourceProperties('AWS::CloudWatch::Dashboard', {
+      DashboardName: 'Ouroboros-dev',
+    });
+    backend.resourceCountIs('AWS::Logs::MetricFilter', 3);
+  });
+
   it('never grants wildcard actions', () => {
     const { backend } = synth();
     const policies = backend.findResources('AWS::IAM::Policy');

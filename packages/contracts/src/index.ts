@@ -127,6 +127,8 @@ export const TripViewResponseSchema = z.strictObject({
   alternatives: z.array(AlternativeSchema),
   /** Masked, e.g. "a***@gmail.com". */
   subscribers: z.array(z.strictObject({ email: z.string(), confirmed: z.boolean() })),
+  /** Replay clock state (null for live trips), so a reloaded page shows the right controls. */
+  replay: z.strictObject({ speed: z.number(), paused: z.boolean() }).nullable(),
 });
 
 export const TrainSummarySchema = z.strictObject({

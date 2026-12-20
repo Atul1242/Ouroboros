@@ -15,6 +15,7 @@ import * as sns from 'aws-cdk-lib/aws-sns';
 import * as sqs from 'aws-cdk-lib/aws-sqs';
 import type { Construct } from 'constructs';
 import { resourceName, type StageConfig } from './config';
+import { Observability } from './observability';
 
 const REPO_ROOT = path.join(__dirname, '..', '..');
 const HANDLERS_DIR = path.join(REPO_ROOT, 'services', 'functions', 'src', 'handlers');
@@ -22,6 +23,8 @@ const HANDLERS_DIR = path.join(REPO_ROOT, 'services', 'functions', 'src', 'handl
 export interface BackendStackProps extends StackProps {
   config: StageConfig;
   table: dynamodb.ITableV2;
+  /** Optional email for CloudWatch alarm notifications. */
+  opsEmail?: string | undefined;
 }
 
 /**
@@ -34,6 +37,7 @@ export interface BackendStackProps extends StackProps {
 export class BackendStack extends Stack {
   readonly apiUrl: string;
   readonly httpApi: apigwv2.HttpApi;
+  private readonly logGroups = new Map<string, logs.LogGroup>();
 
   constructor(scope: Construct, id: string, props: BackendStackProps) {
     super(scope, id, props);
@@ -164,6 +168,25 @@ export class BackendStack extends Stack {
       targets: [new targets.LambdaFunction(notifierFn, { deadLetterQueue: dlq, retryAttempts: 2 })],
     });
 
+    // ---------- safety net: reconciler every 5 minutes ----------
+    const reconcilerFn = this.nodeFunction('ReconcilerFunction', {
+      name: resourceName(stage, 'reconciler'),
+      entry: path.join(HANDLERS_DIR, 'reconciler.ts'),
+      timeout: Duration.seconds(30),
+      environment: {
+        ...baseEnv,
+        EVALUATOR_ARN: evaluatorArn,
+        POWERTOOLS_SERVICE_NAME: 'ouroboros-reconciler',
+      },
+    });
+    table.grantReadData(reconcilerFn);
+    evaluatorFn.grantInvoke(reconcilerFn);
+    new events.Rule(this, 'ReconcileRule', {
+      ruleName: resourceName(stage, 'reconcile'),
+      schedule: events.Schedule.rate(Duration.minutes(5)),
+      targets: [new targets.LambdaFunction(reconcilerFn)],
+    });
+
     // ---------- HTTP API ----------
     this.httpApi = new apigwv2.HttpApi(this, 'HttpApi', {
       apiName: resourceName(stage, 'http'),
@@ -204,6 +227,22 @@ export class BackendStack extends Stack {
       this.httpApi.addRoutes({ path: routePath, methods, integration });
     }
 
+    new Observability(this, 'Observability', {
+      stage,
+      functions: {
+        api: apiFn,
+        evaluator: evaluatorFn,
+        notifier: notifierFn,
+        reconciler: reconcilerFn,
+      },
+      evaluatorLogGroup: this.logGroups.get('EvaluatorFunction')!,
+      notifierLogGroup: this.logGroups.get('NotifierFunction')!,
+      reconcilerLogGroup: this.logGroups.get('ReconcilerFunction')!,
+      dlq,
+      httpApi: this.httpApi,
+      opsEmail: props.opsEmail,
+    });
+
     this.apiUrl = this.httpApi.apiEndpoint;
     new CfnOutput(this, 'ApiUrl', { value: this.httpApi.apiEndpoint });
     new CfnOutput(this, 'TopicArn', { value: topic.topicArn });
@@ -227,6 +266,7 @@ export class BackendStack extends Stack {
       retention: logs.RetentionDays.TWO_WEEKS,
       removalPolicy: RemovalPolicy.DESTROY,
     });
+    this.logGroups.set(id, logGroup);
 
     return new nodejs.NodejsFunction(this, id, {
       functionName: opts.name,

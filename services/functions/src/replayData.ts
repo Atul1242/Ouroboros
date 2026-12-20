@@ -1,5 +1,6 @@
 import type { Observation, TripClock } from '@ouroboros/core';
-import { getScenario, visibilityAt } from '@ouroboros/data';
+import { findStation, getScenario, getTrain, visibilityAt } from '@ouroboros/data';
+import type { Point } from './adapters/openMeteo.js';
 
 export interface TripInputs {
   leg1Obs: Observation[];
@@ -27,4 +28,17 @@ export function tripInputs(clock: TripClock, legTrainNos: [string, string], now:
 /** Latest report for a leg (for the trip view). */
 export function latest(obs: Observation[]): Observation | undefined {
   return [...obs].sort((a, b) => a.at.localeCompare(b.at)).at(-1);
+}
+
+/** Coordinates of leg 1's stops from boarding to the interchange (for the weather lookup). */
+export function routePoints(trainNo: string, from: string, to: string): Point[] {
+  const stops = getTrain(trainNo)?.stops ?? [];
+  const i = stops.findIndex((st) => st.code === from);
+  const j = stops.findIndex((st) => st.code === to);
+  if (i < 0 || j <= i) return [];
+  return stops
+    .slice(i, j + 1)
+    .map((st) => findStation(st.code))
+    .filter((st): st is NonNullable<typeof st> => st !== undefined)
+    .map((st) => ({ lat: st.lat, lon: st.lon }));
 }

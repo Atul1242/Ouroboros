@@ -40,7 +40,8 @@ export function applyReplayAction(
         startedAt: nowIso,
         offsetMin: 0,
         speed: action.value,
-        pausedAt: clock.pausedAt ? nowIso : undefined,
+        // Speed buttons mean "play at this speed", so they also resume a paused replay.
+        pausedAt: undefined,
       };
     }
     case 'step':

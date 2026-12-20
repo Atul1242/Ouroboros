@@ -67,6 +67,19 @@ describe('replay clock actions', () => {
       '2026-12-22T04:40:00.000Z',
     );
   });
+  it('a speed button also resumes a paused replay, from the paused moment', () => {
+    const paused = applyReplayAction(replay, { action: 'pause' }, at('2026-12-19T10:01:00Z'));
+    const sped = applyReplayAction(
+      paused,
+      { action: 'speed', value: 30 },
+      at('2026-12-19T10:20:00Z'),
+    );
+    expect(sped.pausedAt).toBeUndefined();
+    expect(virtualNow(sped, at('2026-12-19T10:20:00Z')).toISOString()).toBe(
+      '2026-12-22T04:30:00.000Z',
+    );
+  });
+
   it('speed change keeps the current virtual time', () => {
     const now = at('2026-12-19T10:02:00Z');
     const before = virtualNow(replay, now).toISOString();

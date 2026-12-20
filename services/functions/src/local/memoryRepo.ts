@@ -2,12 +2,16 @@ import type { Assessment, TripClock, TripStatus } from '@ouroboros/core';
 import { ACTIVE, META, alertSk, evalSk, legSk, tripPk } from '../adapters/keys.js';
 import type {
   AlertRecord,
+  CachedVisibility,
+  OverdueTrip,
   LegRecord,
   Subscriber,
   TripBundle,
   TripMeta,
 } from '../adapters/dynamoRepo.js';
 import { mem } from './memoryStore.js';
+
+const weather = new Map<string, CachedVisibility>();
 
 /** LOCAL MODE: the repository functions over the in-memory single table (same item layout). */
 export const memRepo = {
@@ -107,5 +111,31 @@ export const memRepo = {
       delete it.GSI1PK;
       delete it.GSI1SK;
     });
+  },
+
+  markSubscriberConfirmed(tripId: string, index: number): void {
+    mem.update(tripPk(tripId), META, (it) => {
+      const sub = (it.subscribers as Subscriber[])[index];
+      if (sub) sub.confirmed = true;
+    });
+  },
+
+  getWeather(cell: string): CachedVisibility | undefined {
+    return weather.get(cell);
+  },
+
+  putWeather(cell: string, value: CachedVisibility): void {
+    weather.set(cell, value);
+  },
+
+  listOverdueActive(beforeIso: string): OverdueTrip[] {
+    return mem
+      .all()
+      .filter((i) => i.SK === META && i.GSI1PK === ACTIVE && String(i.GSI1SK) <= beforeIso)
+      .map((i) => ({
+        tripId: String(i.tripId),
+        nextCheckAt: String(i.nextCheckAt),
+        clock: i.clock as TripClock,
+      }));
   },
 };

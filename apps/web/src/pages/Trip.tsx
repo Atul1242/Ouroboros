@@ -96,8 +96,6 @@ interface ViewProps {
 function TripView({ view, viewToken, editToken, onView, refetch }: ViewProps) {
   const a = view.assessment;
   const [whyOpen, setWhyOpen] = useState(false);
-  const [paused, setPaused] = useState(false);
-  const [speed, setSpeed] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState(false);
   const [confirmStop, setConfirmStop] = useState(false);
@@ -115,6 +113,9 @@ function TripView({ view, viewToken, editToken, onView, refetch }: ViewProps) {
 
   const active = view.status === 'ACTIVE';
   const isReplay = view.mode === 'REPLAY';
+  // Replay controls follow the server's clock, so they survive reloads and other devices.
+  const paused = view.replay?.paused ?? false;
+  const speed = view.replay?.speed ?? null;
   const severity = a ? STATE_SEVERITY[a.state] : 0;
   const showOptions = a !== null && severity >= STATE_SEVERITY.AT_RISK && a.state !== 'CONNECTED';
   const missed = a?.state === 'MISSED';
@@ -125,12 +126,6 @@ function TripView({ view, viewToken, editToken, onView, refetch }: ViewProps) {
     setActionError(false);
     try {
       const next = await replayAction(view.tripId, editToken, action);
-      if (action.action === 'pause') setPaused(true);
-      if (action.action === 'resume') setPaused(false);
-      if (action.action === 'speed') {
-        setSpeed(action.value);
-        setPaused(false);
-      }
       onView(next);
     } catch {
       setActionError(true);

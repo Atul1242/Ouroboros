@@ -9,7 +9,8 @@ import {
 import { publishRiskChanged } from '../adapters/events.js';
 import { nextScheduleTime, scheduleNextCheck } from '../adapters/scheduler.js';
 import { allResolvedTrains } from '../catalog.js';
-import { tripInputs } from '../replayData.js';
+import { routePoints, tripInputs } from '../replayData.js';
+import { minVisibility } from '../adapters/openMeteo.js';
 import { stationWalkBaseMin } from '@ouroboros/data';
 import {
   ENGINE_NAME,
@@ -65,6 +66,13 @@ export async function handler(
   };
 
   const inputs = tripInputs(meta.clock, [legs[0].trainNo, legs[1].trainNo], now);
+  if (meta.clock.mode === 'LIVE') {
+    // Real forecast for the rest of leg 1's route (Open-Meteo, cached 30 min; null on failure).
+    inputs.visibilityM = await minVisibility(
+      routePoints(legs[0].trainNo, legs[0].from, legs[0].to),
+      realNow,
+    );
+  }
   const assessment = assess({
     trip,
     ...inputs,
