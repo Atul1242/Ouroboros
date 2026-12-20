@@ -5,11 +5,13 @@ import {
   type ConnectionRiskChangedDetail,
 } from '@ouroboros/contracts';
 import { cfg } from '../env.js';
+import { isLocal, localPublish } from '../local/runtime.js';
 
 const eventbridge = new EventBridgeClient({});
 
 /** Publishes the domain event; the notifier is subscribed to it by an EventBridge rule. */
 export async function publishRiskChanged(detail: ConnectionRiskChangedDetail): Promise<void> {
+  if (isLocal()) return localPublish(detail);
   const res = await eventbridge.send(
     new PutEventsCommand({
       Entries: [

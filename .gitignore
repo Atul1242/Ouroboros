@@ -38,3 +38,6 @@ npm-debug.log*
 *.mp4
 *.mov
 cdk-outputs*.json
+
+# Local mode email outbox
+local-outbox/

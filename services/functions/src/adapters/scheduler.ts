@@ -5,6 +5,7 @@ import {
   SchedulerClient,
 } from '@aws-sdk/client-scheduler';
 import { cfg } from '../env.js';
+import { isLocal, localDeleteSchedules, localSchedule } from '../local/runtime.js';
 
 const scheduler = new SchedulerClient({});
 const MINUTE_MS = 60_000;
@@ -22,6 +23,7 @@ export const scheduleName = (tripId: string, seq: number) => `trip-${tripId}-${s
  * Idempotent: if the name already exists, someone else already scheduled this tick.
  */
 export async function scheduleNextCheck(tripId: string, at: Date, seq: number): Promise<void> {
+  if (isLocal()) return localSchedule(scheduleName(tripId, seq), at, { tripId, seq });
   try {
     await scheduler.send(
       new CreateScheduleCommand({
@@ -47,6 +49,7 @@ export async function scheduleNextCheck(tripId: string, at: Date, seq: number): 
 }
 
 export async function deleteTripSchedules(tripId: string): Promise<number> {
+  if (isLocal()) return localDeleteSchedules(`trip-${tripId}`);
   const group = cfg('SCHEDULE_GROUP');
   let deleted = 0;
   let nextToken: string | undefined;

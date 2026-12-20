@@ -1,5 +1,6 @@
 import { InvokeCommand, LambdaClient } from '@aws-sdk/client-lambda';
 import { cfg } from '../env.js';
+import { isLocal, localInvokeEvaluator } from '../local/runtime.js';
 
 const lambda = new LambdaClient({});
 
@@ -9,6 +10,7 @@ export async function invokeEvaluator(
   sync: boolean,
   source: 'api' | 'api-restart' = 'api',
 ): Promise<void> {
+  if (isLocal()) return localInvokeEvaluator({ tripId, source }, sync);
   const res = await lambda.send(
     new InvokeCommand({
       FunctionName: cfg('EVALUATOR_ARN'),

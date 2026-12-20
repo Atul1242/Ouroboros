@@ -16,9 +16,15 @@ import type {
   TripStatus,
 } from '@ouroboros/core';
 import { cfg } from '../env.js';
+import { memRepo } from '../local/memoryRepo.js';
+import { isLocal } from '../local/runtime.js';
 import { ACTIVE, META, alertSk, evalSk, legSk, tripPk, ttlAfterJourney } from './keys.js';
 
-const doc = DynamoDBDocumentClient.from(new DynamoDBClient({}), {
+// LOCAL MODE: DYNAMODB_ENDPOINT (e.g. DynamoDB Local) if set, else the in-memory table.
+const endpoint = process.env.DYNAMODB_ENDPOINT;
+const memory = () => isLocal() && !endpoint;
+
+const doc = DynamoDBDocumentClient.from(new DynamoDBClient(endpoint ? { endpoint } : {}), {
   marshallOptions: { removeUndefinedValues: true },
 });
 
@@ -70,6 +76,7 @@ export interface TripBundle {
 const table = () => cfg('TABLE_NAME');
 
 export async function createTrip(meta: TripMeta, legs: [LegRecord, LegRecord]): Promise<void> {
+  if (memory()) return memRepo.createTrip(meta, legs);
   const expiresAt = ttlAfterJourney(meta.journeyDate);
   const pk = tripPk(meta.tripId);
   await doc.send(
@@ -104,6 +111,7 @@ export async function createTrip(meta: TripMeta, legs: [LegRecord, LegRecord]): 
 
 /** One Query returns the whole trip: META, LEG#1/2, every EVAL#, every ALERT#. */
 export async function getTripBundle(tripId: string): Promise<TripBundle | undefined> {
+  if (memory()) return memRepo.getTripBundle(tripId);
   const items: Record<string, unknown>[] = [];
   let startKey: Record<string, unknown> | undefined;
   do {
@@ -141,6 +149,7 @@ export async function putEvaluation(
   journeyDate: string,
   assessment: Assessment,
 ): Promise<void> {
+  if (memory()) return memRepo.putEvaluation(tripId, assessment);
   await doc.send(
     new PutCommand({
       TableName: table(),
@@ -162,6 +171,7 @@ export async function tryClaimAlert(
   alert: Omit<AlertRecord, 'status' | 'claimedAt'>,
   now: Date,
 ): Promise<boolean> {
+  if (memory()) return memRepo.tryClaimAlert(tripId, alert, now);
   try {
     await doc.send(
       new PutCommand({
@@ -187,6 +197,7 @@ export async function tryClaimAlert(
 
 /** Undo a claim when sending failed, so the retried event can send it. */
 export async function releaseAlert(tripId: string, dedupeKey: string): Promise<void> {
+  if (memory()) return memRepo.releaseAlert(tripId, dedupeKey);
   await doc.send(
     new DeleteCommand({
       TableName: table(),
@@ -204,6 +215,7 @@ export async function markAlertSent(
   snsMessageId: string,
   sentAt: Date,
 ): Promise<void> {
+  if (memory()) return memRepo.markAlertSent(tripId, dedupeKey, snsMessageId, sentAt);
   await doc.send(
     new UpdateCommand({
       TableName: table(),
@@ -220,6 +232,7 @@ export async function markAlertSent(
 }
 
 export async function updateClock(tripId: string, clock: TripClock): Promise<void> {
+  if (memory()) return memRepo.updateClock(tripId, clock);
   await doc.send(
     new UpdateCommand({
       TableName: table(),
@@ -235,6 +248,7 @@ export async function updateSchedule(
   nextCheckAt: string,
   scheduleSeq: number,
 ): Promise<void> {
+  if (memory()) return memRepo.updateSchedule(tripId, nextCheckAt, scheduleSeq);
   await doc.send(
     new UpdateCommand({
       TableName: table(),
@@ -248,6 +262,7 @@ export async function updateSchedule(
 }
 
 export async function addSubscriber(tripId: string, subscriber: Subscriber): Promise<void> {
+  if (memory()) return memRepo.addSubscriber(tripId, subscriber);
   await doc.send(
     new UpdateCommand({
       TableName: table(),
@@ -260,6 +275,7 @@ export async function addSubscriber(tripId: string, subscriber: Subscriber): Pro
 
 /** Ends monitoring and drops the trip out of the sparse ACTIVE index. */
 export async function finishTrip(tripId: string, status: Exclude<TripStatus, 'ACTIVE'>) {
+  if (memory()) return memRepo.finishTrip(tripId, status);
   await doc.send(
     new UpdateCommand({
       TableName: table(),

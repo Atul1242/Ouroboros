@@ -23,7 +23,10 @@ The single place for **context, decisions, assumptions, open questions and learn
 ## 3. Decision log (ADRs)
 Format: **ADR-NNN — title** · date · status · context → decision → consequences.
 
-**ADR-013 — Move to a fresh Free-plan AWS account** · 20 Dec 12:10 · Accepted
+**ADR-014 — Local mode as the demo fallback** · 20 Dec 12:40 · Accepted
+Context: two Free-plan accounts (ours and Harish's) are both locked by organization SCPs, and the AWS team couldn't be reached in time. Decision: `npm run local:api` runs the **same** api/evaluator/notifier handlers in one Node process (`LOCAL_MODE=1`), with in-process stand-ins for EventBridge Scheduler (timers), the event bus (async call), SNS email (terminal + `local-outbox/*.txt`) and DynamoDB (in-memory copy of the single-table design, or DynamoDB Local via `DYNAMODB_ENDPOINT`). The CDK stacks are unchanged and were proven on real AWS on 20 Dec 00:45 (Scheduler chain + SNS publish). Consequence: the demo runs anywhere with Node; deploying to AWS is one `cdk deploy` once an account is unblocked. The rules judge local and deployed builds equally.
+
+**ADR-013 — Move to a fresh Free-plan AWS account** · 20 Dec 12:10 · Superseded by ADR-014 (the new account was locked the same way)
 Context: the original account is locked by an organization SCP we can't remove. Decision: redeploy every stack (pure CDK) into a new Free-plan account under profile `ouroboros-new`. Consequence: about 15 min to redeploy; email subscribers must confirm again once.
 
 **ADR-012 — Zero-cost AWS: new account on the Free plan** · 19 Dec 23:15 · Accepted

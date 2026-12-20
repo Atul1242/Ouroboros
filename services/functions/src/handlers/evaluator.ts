@@ -1,5 +1,5 @@
 import type { Context } from 'aws-lambda';
-import { toRealDelayMin, virtualNow, type Leg, type Trip } from '@ouroboros/core';
+import { toRealDelayMin, virtualNow, type Leg, type Trip, type TripClock } from '@ouroboros/core';
 import {
   finishTrip,
   getTripBundle,
@@ -20,6 +20,7 @@ import {
   nextCheckDelayMin,
 } from '../engine.js';
 import { logger } from '../observability.js';
+import { isLocal } from '../local/runtime.js';
 
 export interface EvaluatorEvent {
   tripId: string;
@@ -134,7 +135,9 @@ export async function handler(
     await finishTrip(tripId, 'DONE');
     return { status: 'done' };
   }
-  const at = nextScheduleTime(realNow, toRealDelayMin(meta.clock, delayVirtual));
+  const at = isLocal()
+    ? localNextTime(realNow, meta.clock, delayVirtual)
+    : nextScheduleTime(realNow, toRealDelayMin(meta.clock, delayVirtual));
   const seq = meta.scheduleSeq + 1;
   await scheduleNextCheck(tripId, at, seq);
   try {
@@ -145,4 +148,11 @@ export async function handler(
   }
   logger.info('next check scheduled', { at: at.toISOString(), seq, delayVirtual });
   return { status: 'scheduled' };
+}
+
+/** Local mode has no 1-minute Scheduler floor: tick as often as the replay speed implies (≥ 3 s). */
+function localNextTime(realNow: Date, clock: TripClock, delayVirtualMin: number): Date {
+  const speed = clock.mode === 'REPLAY' ? clock.speed : 1;
+  const ms = Math.max(3_000, (delayVirtualMin / speed) * 60_000);
+  return new Date(realNow.getTime() + ms);
 }

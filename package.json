@@ -27,7 +27,8 @@
     "synth": "npm run synth -w @ouroboros/infra",
     "deploy": "npm run deploy -w @ouroboros/infra",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run synth",
-    "simulate": "tsx scripts/simulate.ts"
+    "simulate": "tsx scripts/simulate.ts",
+    "local:api": "tsx services/functions/src/local/server.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

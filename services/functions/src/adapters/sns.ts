@@ -8,6 +8,7 @@ import {
   UnsubscribeCommand,
 } from '@aws-sdk/client-sns';
 import { cfg } from '../env.js';
+import { isLocal, localSendEmail } from '../local/runtime.js';
 
 const sns = new SNSClient({});
 
@@ -21,6 +22,7 @@ const MAX_TRIPS_PER_SUBSCRIPTION = 100;
  * - an email that's already CONFIRMED just has the new trip added, with no second confirmation.
  */
 export async function subscribeEmail(tripId: string, email: string): Promise<string> {
+  if (isLocal()) return `arn:local:email:${email}`; // local outbox needs no confirmation
   const existing = await findConfirmedSubscription(email);
   if (existing) {
     await updateTripFilter(existing, (ids) => [...ids.filter((id) => id !== tripId), tripId]);
@@ -43,6 +45,7 @@ export async function subscribeEmail(tripId: string, email: string): Promise<str
 
 /** Stops alerts for one trip; drops the subscription only when no trips are left on it. */
 export async function detachTrip(subscriptionArn: string, tripId: string): Promise<void> {
+  if (isLocal()) return;
   if (!subscriptionArn.startsWith('arn:')) return;
   try {
     const remaining = await updateTripFilter(subscriptionArn, (ids) =>
@@ -57,6 +60,7 @@ export async function detachTrip(subscriptionArn: string, tripId: string): Promi
 }
 
 export async function isConfirmed(subscriptionArn: string): Promise<boolean> {
+  if (isLocal()) return true;
   if (!subscriptionArn.startsWith('arn:')) return false;
   try {
     const res = await sns.send(
@@ -70,6 +74,7 @@ export async function isConfirmed(subscriptionArn: string): Promise<boolean> {
 
 /** Subject must be ≤ 100 chars and single-line (SNS email rule). */
 export async function publishAlert(tripId: string, subject: string, body: string): Promise<string> {
+  if (isLocal()) return localSendEmail(tripId, subject, body);
   const res = await sns.send(
     new PublishCommand({
       TopicArn: cfg('TOPIC_ARN'),
