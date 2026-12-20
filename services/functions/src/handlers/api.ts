@@ -21,6 +21,7 @@ import {
   createTrip,
   finishTrip,
   getTripBundle,
+  markSubscriberConfirmed,
   updateClock,
   type Subscriber,
   type TripBundle,
@@ -119,10 +120,12 @@ async function buildView(bundle: TripBundle, realNow: Date): Promise<TripViewRes
         })
       : [];
   const subscribers = await Promise.all(
-    meta.subscribers.map(async (s) => ({
-      email: s.emailMasked,
-      confirmed: await isConfirmed(s.subscriptionArn),
-    })),
+    meta.subscribers.map(async (s, i) => {
+      if (s.confirmed) return { email: s.emailMasked, confirmed: true };
+      const confirmed = await isConfirmed(s.subscriptionArn);
+      if (confirmed) await markSubscriberConfirmed(meta.tripId, i).catch(() => undefined);
+      return { email: s.emailMasked, confirmed };
+    }),
   );
   const view: TripViewResponse = {
     tripId: meta.tripId,
@@ -146,6 +149,10 @@ async function buildView(bundle: TripBundle, realNow: Date): Promise<TripViewRes
     })),
     alternatives,
     subscribers,
+    replay:
+      meta.clock.mode === 'REPLAY'
+        ? { speed: meta.clock.speed, paused: meta.clock.pausedAt !== undefined }
+        : null,
   };
   return TripViewResponseSchema.parse(view);
 }
@@ -278,6 +285,9 @@ const routes: Record<string, Route> = {
     const bundle = await loadTrip(tripId);
     requireEdit(event, bundle.meta);
     const { email } = parseBody(event, AddSubscriberRequestSchema);
+    if (bundle.meta.status !== 'ACTIVE') {
+      throw new ConflictError('This trip is no longer being watched.');
+    }
     if (bundle.meta.subscribers.length >= MAX_SUBSCRIBERS) {
       throw new ConflictError(`A trip can have at most ${MAX_SUBSCRIBERS} alert emails.`);
     }
@@ -298,7 +308,9 @@ const routes: Record<string, Route> = {
       throw new ConflictError('This trip is no longer being watched.');
     await updateClock(tripId, applyReplayAction(clock, action, new Date()));
     if (action.action !== 'pause') {
-      await invokeEvaluator(tripId, true, action.action === 'resume' ? 'api-restart' : 'api');
+      // Resuming (or pressing a speed while paused) restarts the paused schedule chain.
+      const restart = action.action === 'resume' || (action.action === 'speed' && !!clock.pausedAt);
+      await invokeEvaluator(tripId, true, restart ? 'api-restart' : 'api');
     }
     return json(200, await buildView(await loadTrip(tripId), new Date()));
   },

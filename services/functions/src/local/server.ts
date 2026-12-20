@@ -56,19 +56,30 @@ async function readBody(req: IncomingMessage): Promise<string> {
 
 async function main() {
   // Import after env is set so adapters see LOCAL_MODE.
-  const [{ handler: api }, { handler: evaluator }, { handler: notifier }, runtime] =
-    await Promise.all([
-      import('../handlers/api.js'),
-      import('../handlers/evaluator.js'),
-      import('../handlers/notifier.js'),
-      import('./runtime.js'),
-    ]);
+  const [
+    { handler: api },
+    { handler: evaluator },
+    { handler: notifier },
+    { handler: reconciler },
+    runtime,
+  ] = await Promise.all([
+    import('../handlers/api.js'),
+    import('../handlers/evaluator.js'),
+    import('../handlers/notifier.js'),
+    import('../handlers/reconciler.js'),
+    import('./runtime.js'),
+  ]);
 
   runtime.registerLocalHooks({
     evaluate: (payload) => evaluator(payload),
     notify: (detail) =>
       notifier({ detail } as unknown as EventBridgeEvent<'ConnectionRiskChanged', unknown>),
   });
+
+  // The 5-minute EventBridge rule, locally every minute.
+  setInterval(() => {
+    reconciler().catch((error: unknown) => process.stderr.write(`[reconciler] ${String(error)}\n`));
+  }, 60_000).unref();
 
   const server = createServer(async (req: IncomingMessage, res: ServerResponse) => {
     try {

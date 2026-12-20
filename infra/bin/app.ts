@@ -15,7 +15,13 @@ const env = { account: process.env.CDK_DEFAULT_ACCOUNT, region: REGION };
 const prefix = `Ouroboros-${stage}`;
 
 const data = new DataStack(app, `${prefix}-Data`, { env, config });
-const backend = new BackendStack(app, `${prefix}-Backend`, { env, config, table: data.table });
+const opsEmail = app.node.tryGetContext('opsEmail') as string | undefined;
+const backend = new BackendStack(app, `${prefix}-Backend`, {
+  env,
+  config,
+  table: data.table,
+  opsEmail,
+});
 
 // The web stack needs a built SPA; skip it (with a note) if apps/web/dist doesn't exist yet.
 const webDistPath = path.join(__dirname, '..', '..', 'apps', 'web', 'dist');

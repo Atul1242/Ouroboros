@@ -2,6 +2,7 @@ import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import {
   DeleteCommand,
   DynamoDBDocumentClient,
+  GetCommand,
   PutCommand,
   QueryCommand,
   TransactWriteCommand,
@@ -18,7 +19,17 @@ import type {
 import { cfg } from '../env.js';
 import { memRepo } from '../local/memoryRepo.js';
 import { isLocal } from '../local/runtime.js';
-import { ACTIVE, META, alertSk, evalSk, legSk, tripPk, ttlAfterJourney } from './keys.js';
+import {
+  ACTIVE,
+  META,
+  alertSk,
+  evalSk,
+  hourSk,
+  legSk,
+  tripPk,
+  ttlAfterJourney,
+  wxPk,
+} from './keys.js';
 
 // LOCAL MODE: DYNAMODB_ENDPOINT (e.g. DynamoDB Local) if set, else the in-memory table.
 const endpoint = process.env.DYNAMODB_ENDPOINT;
@@ -31,6 +42,8 @@ const doc = DynamoDBDocumentClient.from(new DynamoDBClient(endpoint ? { endpoint
 export interface Subscriber {
   emailMasked: string;
   subscriptionArn: string;
+  /** Cached once true (a confirmation never reverts), so views stop asking SNS. */
+  confirmed?: boolean;
 }
 
 export interface TripMeta {
@@ -273,6 +286,18 @@ export async function addSubscriber(tripId: string, subscriber: Subscriber): Pro
   );
 }
 
+export async function markSubscriberConfirmed(tripId: string, index: number): Promise<void> {
+  if (memory()) return memRepo.markSubscriberConfirmed(tripId, index);
+  await doc.send(
+    new UpdateCommand({
+      TableName: table(),
+      Key: { PK: tripPk(tripId), SK: META },
+      UpdateExpression: `SET subscribers[${Math.trunc(index)}].confirmed = :t`,
+      ExpressionAttributeValues: { ':t': true },
+    }),
+  );
+}
+
 /** Ends monitoring and drops the trip out of the sparse ACTIVE index. */
 export async function finishTrip(tripId: string, status: Exclude<TripStatus, 'ACTIVE'>) {
   if (memory()) return memRepo.finishTrip(tripId, status);
@@ -285,4 +310,68 @@ export async function finishTrip(tripId: string, status: Exclude<TripStatus, 'AC
       ExpressionAttributeValues: { ':s': status },
     }),
   );
+}
+
+// ---------- weather cache (WX#cell / HOUR#yyyy-mm-ddThh) ----------
+export interface CachedVisibility {
+  /** Hourly visibility in metres, keyed by UTC hour "yyyy-mm-ddThh". */
+  hours: Record<string, number>;
+  fetchedAt: string;
+}
+
+export async function getWeather(lat: number, lon: number): Promise<CachedVisibility | undefined> {
+  if (memory()) return memRepo.getWeather(wxPk(lat, lon));
+  const res = await doc.send(
+    new GetCommand({ TableName: table(), Key: { PK: wxPk(lat, lon), SK: hourSk('latest') } }),
+  );
+  return res.Item ? (res.Item.value as CachedVisibility) : undefined;
+}
+
+export async function putWeather(lat: number, lon: number, value: CachedVisibility): Promise<void> {
+  if (memory()) return memRepo.putWeather(wxPk(lat, lon), value);
+  await doc.send(
+    new PutCommand({
+      TableName: table(),
+      Item: {
+        PK: wxPk(lat, lon),
+        SK: hourSk('latest'),
+        type: 'WX',
+        value,
+        expiresAt: Math.floor(Date.now() / 1000) + 6 * 3600,
+      },
+    }),
+  );
+}
+
+// ---------- reconciler: ACTIVE trips whose next check is overdue (sparse GSI1) ----------
+export interface OverdueTrip {
+  tripId: string;
+  nextCheckAt: string;
+  clock: TripClock;
+}
+
+export async function listOverdueActive(beforeIso: string): Promise<OverdueTrip[]> {
+  if (memory()) return memRepo.listOverdueActive(beforeIso);
+  const out: OverdueTrip[] = [];
+  let startKey: Record<string, unknown> | undefined;
+  do {
+    const res = await doc.send(
+      new QueryCommand({
+        TableName: table(),
+        IndexName: 'GSI1',
+        KeyConditionExpression: 'GSI1PK = :a AND GSI1SK <= :t',
+        ExpressionAttributeValues: { ':a': ACTIVE, ':t': beforeIso },
+        ExclusiveStartKey: startKey,
+      }),
+    );
+    for (const i of res.Items ?? []) {
+      out.push({
+        tripId: String(i.tripId),
+        nextCheckAt: String(i.nextCheckAt),
+        clock: i.clock as TripClock,
+      });
+    }
+    startKey = res.LastEvaluatedKey;
+  } while (startKey);
+  return out;
 }

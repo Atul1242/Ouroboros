@@ -33,6 +33,9 @@ export const mem = {
     if (!current || (guard && !guard(current))) throw new ConditionalCheckFailed();
     items.delete(key(pk, sk));
   },
+  all(): Item[] {
+    return [...items.values()].map((i) => structuredClone(i));
+  },
   query(pk: string): Item[] {
     return [...items.values()].filter((i) => i.PK === pk).map((i) => structuredClone(i));
   },

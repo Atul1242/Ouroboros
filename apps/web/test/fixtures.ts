@@ -70,6 +70,7 @@ export const AT_RISK_VIEW: TripViewResponse = {
     },
   ],
   subscribers: [{ email: 'a***@gmail.com', confirmed: false }],
+  replay: { speed: 10, paused: false },
 };
 
 type Routes = Record<string, unknown>;

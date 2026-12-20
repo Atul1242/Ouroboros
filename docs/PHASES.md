@@ -120,11 +120,11 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ⛔ blocked · ✂️
 | 2.4 | Scheduler group, role, `scheduleNextCheck()` | B | 45m | 2.1 | ✅ |
 | 2.5 | Evaluator Lambda | B | 60m | 2.4, 1.4–1.6 (stub until merged) | ✅ |
 | 2.6 | Event bus + rule + notifier Lambda (**M1**) | B | 60m | 2.3, 2.5 | ✅ |
-| 2.7 | Open-Meteo adapter + cache | **P2** | 30m | 2.1 | ⬜ |
-| 2.8 | Reconciler Lambda + 5-min rule | **P2** | 30m | 2.5 | ⬜ |
-| 2.9 | DLQ, alarms, dashboard (Observability stack) | B | 40m | 2.6 | ⬜ |
+| 2.7 | Open-Meteo adapter + cache | **P2** | 30m | 2.1 | ✅ |
+| 2.8 | Reconciler Lambda + 5-min rule | **P2** | 30m | 2.5 | ✅ |
+| 2.9 | DLQ, alarms, dashboard (Observability stack) | B | 40m | 2.6 | ✅ |
 | 2.10 | Replay controls + force-evaluate routes | B | 30m | 2.5 | ✅ |
-| 2.11 | `scripts/smoke.ts` E2E | **P2** | 30m | 2.6, 2.10 | ⬜ |
+| 2.11 | `scripts/smoke.ts` E2E | **P2** | 30m | 2.6, 2.10 | ✅ |
 | 2.12 | Live provider (only if 0.8 succeeded) | B/A | 60m | 0.8, 2.5 | ✂️ (team of 3) |
 | 3.1 | Router, React Query, MSW mocks, `/api` proxy | C | 45m | 0.9 | ✅ |
 | 3.2 | Shared components (pill, chips, skeleton…) | C | 60m | 3.1 | ✅ |
