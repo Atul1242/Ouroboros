@@ -9,6 +9,8 @@ export default defineConfig(({ mode }) => {
   const apiTarget = env.VITE_API_PROXY_TARGET;
 
   return {
+    // GitHub Pages build sets PAGES_BASE=/Ouroboros/ (the repo path); everything else serves at /.
+    base: process.env.PAGES_BASE ?? '/',
     plugins: [react(), tailwindcss()],
     server: {
       port: 5173,

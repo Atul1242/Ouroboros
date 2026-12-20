@@ -1,4 +1,5 @@
 import { X } from 'lucide-react';
+import { IS_DEMO } from '../demo/installDemo';
 import { useId } from 'react';
 import { copy } from '../copy/en';
 
@@ -18,7 +19,7 @@ export function EmailListInput({
   onChange,
   max = 3,
   label = copy.form.email,
-  hint = copy.form.emailHint,
+  hint = IS_DEMO ? copy.demo.emailHint : copy.form.emailHint,
   error,
 }: Props) {
   const id = useId();

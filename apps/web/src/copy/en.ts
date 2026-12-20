@@ -38,6 +38,16 @@ export const copy = {
     errorTitle: 'Something went wrong',
     networkError: "We couldn't reach the service. Check your connection and try again.",
   },
+  demo: {
+    banner:
+      'Browser demo: the real Ouroboros engine and Fog Replay stories run in your browser with simulated data. The production version runs on AWS.',
+    repoLink: 'How it runs on AWS →',
+    inboxTitle: 'Demo inbox',
+    inboxHint:
+      'In production these arrive by email through Amazon SNS. Here they appear the moment Ouroboros would send them.',
+    inboxEmpty: 'No alert emails yet.',
+    emailHint: 'In this demo, alert emails appear in the Demo inbox on the trip page.',
+  },
   replay: {
     title: 'Fog Replay',
     sub: 'Pick a foggy morning. We replay it fast so you can watch the alerts happen.',
