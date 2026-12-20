@@ -2,7 +2,10 @@ import { Link, Route, Routes } from 'react-router';
 import { Footer } from './components/Footer';
 import { copy } from './copy/en';
 import { Home } from './pages/Home';
+import { NewTrip } from './pages/NewTrip';
 import { NotFound } from './pages/NotFound';
+import { Replay } from './pages/Replay';
+import { Trip } from './pages/Trip';
 
 export function App() {
   return (
@@ -15,6 +18,9 @@ export function App() {
       </header>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/new" element={<NewTrip />} />
+        <Route path="/replay" element={<Replay />} />
+        <Route path="/trip/:tripId" element={<Trip />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
       <Footer />

@@ -1,6 +1,5 @@
+import { MINUTE_MS } from './math.js';
 import type { TripClock } from './types.js';
-
-const MINUTE_MS = 60_000;
 
 /**
  * The time the engine should treat as "now" for a trip.

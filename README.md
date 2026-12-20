@@ -4,7 +4,7 @@
 
 You're taking two trains home and the first one is running late in fog. Ouroboros watches both legs of your trip, works out the real chance you'll make the connection (allowing for patchy train updates, fog ahead, and how long *you* take to change platforms), and emails you at the last useful moment with your next train options.
 
-**Status:** Phase 0 scaffold done (monorepo, contracts v0, `/health` Lambda, CDK Data + Backend stacks, web shell, CI). Next: Phase 1–3 in parallel. See [`docs/PHASES.md`](docs/PHASES.md).
+**Status:** feature-complete; runs locally (`npm run local:api` + `npm run dev`) and deploys to AWS with CDK. See [`docs/PHASES.md`](docs/PHASES.md).
 
 ## Docs
 | Doc | What's inside |
@@ -20,13 +20,27 @@ You're taking two trains home and the first one is running late in fog. Ouroboro
 ## Built on AWS
 EventBridge Scheduler · EventBridge (bus + rules) · Lambda · DynamoDB · SNS · API Gateway · S3 + CloudFront · SQS · CloudWatch · AWS CDK · Powertools for AWS Lambda.
 
-## Quick start
-Requires Node 24 (`.nvmrc`). AWS CLI v2 + credentials only for deploying.
+## Quick start (local, no AWS account needed)
+Requires Node 24 (`.nvmrc`).
 ```bash
 npm ci
-npm run check          # format, lint, typecheck, test, cdk synth (same as CI)
-npm run dev            # web on http://localhost:5173 (set VITE_API_PROXY_TARGET in apps/web/.env.local to use a deployed API)
-cd infra; npx cdk deploy --all -c stage=dev --profile ouroboros-dev   # AWS setup: docs/playbooks/phase-0-setup.md
+npm run local:api      # terminal 1: API + scheduler + event bus + email outbox on http://localhost:3001
+# terminal 2: point the web app at it, then start it
+echo VITE_API_PROXY_TARGET=http://localhost:3001 > apps/web/.env.local
+npm run dev            # http://localhost:5173 → "Try Fog Replay"
+```
+Alert emails appear in terminal 1 and as files in `local-outbox/`. `npm run simulate -- fog-classic` prints the engine's decisions for a scenario.
+
+## Deploy to AWS
+```bash
+npm run build -w @ouroboros/web
+cd infra && npx cdk deploy --all -c stage=dev --profile <your-profile>
+```
+Creates DynamoDB, 3 Lambdas, EventBridge Scheduler + bus + rule, SNS, SQS, API Gateway, S3 + CloudFront. Details: `docs/playbooks/phase-0-setup.md`.
+
+## Checks
+```bash
+npm run check          # format, lint, typecheck, 160+ tests, cdk synth (same as CI)
 ```
 
 ## Repo layout
