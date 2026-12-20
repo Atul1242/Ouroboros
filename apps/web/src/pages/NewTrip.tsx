@@ -356,6 +356,7 @@ export function NewTrip() {
             options={train2Options}
             disabled={!chosenChange}
             hint={chosenChange ? form.trainVia(stationName(chosenChange)) : undefined}
+            emptyText={chosenChange ? form.trainNoneVia(stationName(chosenChange)) : undefined}
             error={errFor('train2')}
           />
           {chosenChange && d1 && train2Options.length === 0 && (
