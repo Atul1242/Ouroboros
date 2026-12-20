@@ -22,7 +22,7 @@ import {
 } from '@ouroboros/contracts';
 import type { APIGatewayProxyEventV2, EventBridgeEvent } from 'aws-lambda';
 import { mockClient } from 'aws-sdk-client-mock';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { hashToken } from '../src/adapters/tokens.js';
 import { resolveLeg } from '../src/catalog.js';
 import { resetEnvForTests } from '../src/env.js';
@@ -43,6 +43,9 @@ Object.assign(process.env, {
   APP_URL: 'https://app.test',
 });
 resetEnvForTests();
+
+// Tests never call the real internet: the weather lookup sees an offline network (→ null visibility).
+vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline in tests')));
 
 const ddb = mockClient(DynamoDBDocumentClient);
 const sns = mockClient(SNSClient);

@@ -1,4 +1,5 @@
 import type { ScenarioSummary } from '@ouroboros/contracts';
+import { IS_DEMO } from '../demo/installDemo';
 import { CloudFog, Loader2, PlayCircle } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
@@ -101,7 +102,11 @@ export function Replay() {
           id="replay-email-hint"
           className={`text-sm ${emailInvalid ? 'text-state-missed' : 'text-fog-600'}`}
         >
-          {emailInvalid ? copy.form.emailInvalid : copy.replay.emailHint}
+          {emailInvalid
+            ? copy.form.emailInvalid
+            : IS_DEMO
+              ? copy.demo.emailHint
+              : copy.replay.emailHint}
         </p>
       </div>
 

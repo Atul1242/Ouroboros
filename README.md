@@ -2,7 +2,7 @@
 
 > WeMakeDevs × AWS **Winter Hacks 2026** · Problem statement: **Fog Mode**
 >
-> 🎬 **Demo video:** _link coming soon_ · 📄 **Writeup:** [docs/WRITEUP.md](docs/WRITEUP.md)
+> ▶️ **Try it in your browser:** https://atul1242.github.io/Ouroboros/ (browser demo, simulated data) · 🎬 **Demo video:** _link coming soon_ · 📄 **Writeup:** [docs/WRITEUP.md](docs/WRITEUP.md)
 
 You're taking two trains home for winter break, and the first one is running late in North Indian fog. Will you make the second? **Ouroboros** watches both legs of your trip and works out the *real* chance you'll make the connection. It allows for patchy train updates, the fog ahead, and how long *you* need to change platforms. It emails you (and your family) at the last useful moment, with the next trains you could still take.
 
@@ -56,6 +56,9 @@ flowchart LR
 | **Powertools for AWS Lambda** (open source) | Structured logging |
 
 **Deployment, honestly:** the stack was deployed to AWS (ap-south-1) and verified end to end on 20 Dec 2026 at 00:02 IST: EventBridge Scheduler woke the evaluator five times on its own, and SNS sent the alert emails. `scripts/aws-proof.ps1` prints that run from CloudWatch Logs. On deadline day our Free-plan AWS accounts were restricted by an organization policy we couldn't lift in time, so the demo runs in **local mode**: the *same* Lambda handlers in one Node process, with in-process stand-ins for Scheduler, the event bus and SNS. `cdk deploy` puts it back on AWS unchanged.
+
+## Browser demo (GitHub Pages)
+**https://atul1242.github.io/Ouroboros/** runs the *real* engine and the four Fog Replay stories entirely in your browser (`VITE_DEMO_MODE`): the same API calls are answered in-page, the Scheduler loop is replayed check by check, and alert emails land in an on-page **Demo inbox** instead of SNS. Tests check that every story gives exactly the same alerts and ending as the backend. It's published by `.github/workflows/pages.yml` on every push to `main`.
 
 ## Run it locally (no AWS account needed)
 Requires **Node 24** (`.nvmrc`).

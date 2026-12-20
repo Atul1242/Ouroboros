@@ -46,6 +46,11 @@ The risk engine is pure TypeScript with no AWS imports. 170 tests cover it, incl
 
 **Deployment honesty:** the stack was deployed to AWS and verified end to end on 20 Dec 2026 at 00:02 IST. EventBridge Scheduler woke the evaluator five times on its own, and the alerts went through EventBridge to SNS as emails; `scripts/aws-proof.ps1` prints that run from CloudWatch Logs. On the morning of the deadline, our Free-plan AWS accounts were restricted by an organization policy we couldn't remove in time. So the demo runs in **local mode**: the *same* Lambda handlers in one Node process, with in-process stand-ins for Scheduler, the event bus and SNS. `cdk deploy` puts it back on AWS unchanged.
 
+## Try it
+- **Browser demo:** https://atul1242.github.io/Ouroboros/ (the real engine and Fog Replay stories run in your browser; alerts appear in an on-page inbox).
+- **Run the full app locally:** `npm ci`, `npm run local:api`, `npm run dev` (see README).
+- **Deploy to AWS:** `cdk deploy` (see README).
+
 ## Data honesty
 - Live Indian Railways data has no official free API, so v1 uses **Fog Replay** scenarios. The provider interface is ready for a live feed.
 - Train numbers (99xxx) and times are **illustrative**.
