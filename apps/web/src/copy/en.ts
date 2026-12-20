@@ -60,6 +60,11 @@ export const copy = {
     trainSearching: 'Searching…',
     trainNone: (q: string) => `We couldn't find train ${q}. Check the number (letter O vs zero?).`,
     trainVia: (code: string) => `Only trains that call at ${code}`,
+    connections: (n: number) =>
+      n === 0 ? 'no connecting trains' : n === 1 ? '1 connecting train' : `${n} connecting trains`,
+    noTrainsFrom: (station: string) =>
+      `No trains in our timetable leave ${station} after your first train.`,
+    switchChangeAt: (station: string) => `Change at ${station} instead`,
     trainNoneVia: (code: string) => `No trains in our timetable leave ${code} after your arrival.`,
     from: 'From',
     changeAt: 'Change at',

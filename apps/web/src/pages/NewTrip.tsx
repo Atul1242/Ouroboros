@@ -10,7 +10,7 @@ import { TrainPicker } from '../components/TrainPicker';
 import { copy } from '../copy/en';
 import { ApiError, createTrip, getTrain, searchTrains } from '../lib/api';
 import { hhmmToMinutes, istDateString } from '../lib/format';
-import { stationLabel } from '../lib/stations';
+import { stationLabel, stationName } from '../lib/stations';
 import { saveTrip } from '../lib/tripStore';
 
 type Field = 'date' | 'train1' | 'from' | 'changeAt' | 'train2' | 'to' | 'emails';
@@ -59,6 +59,8 @@ interface StopOption {
   code: string;
   time: string;
   minutes: number;
+  /** Connecting trains that leave this station (only for 'Change at'). */
+  connections?: number;
 }
 
 export function NewTrip() {
@@ -91,9 +93,11 @@ export function NewTrip() {
     const nos = new Set<string>();
     if (train1) nos.add(train1.trainNo);
     if (train2) nos.add(train2.trainNo);
-    if (changeAt) for (const t of allTrains) nos.add(t.trainNo);
+    // The demo catalog is small, so load every train's stops once: we need them to count
+    // connections per station before the traveller picks where to change.
+    for (const t of allTrains) nos.add(t.trainNo);
     return [...nos].sort();
-  }, [train1, train2, changeAt, allTrains]);
+  }, [train1, train2, allTrains]);
   const details = useTrainDetails(wanted);
   const d1 = train1 ? details[train1.trainNo] : undefined;
   const d2 = train2 ? details[train2.trainNo] : undefined;
@@ -111,6 +115,19 @@ export function NewTrip() {
         })),
     [d1],
   );
+  // How many other trains depart each station with somewhere to go afterwards.
+  const connectionsAt = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const t of allTrains) {
+      if (t.trainNo === train1?.trainNo) continue;
+      const stops = details[t.trainNo]?.stops ?? [];
+      stops.forEach((s, i) => {
+        if (s.dep && i < stops.length - 1) counts.set(s.code, (counts.get(s.code) ?? 0) + 1);
+      });
+    }
+    return counts;
+  }, [allTrains, details, train1]);
+
   const changeOptions: StopOption[] = useMemo(() => {
     const stops = d1?.stops ?? [];
     const i = stops.findIndex((s) => s.code === from);
@@ -122,25 +139,37 @@ export function NewTrip() {
         code: s.code,
         time: s.arr ?? '',
         minutes: hhmmToMinutes(s.arr ?? '0:0', s.day),
+        connections: connectionsAt.get(s.code) ?? 0,
       }));
-  }, [d1, from]);
-  const arrival = changeOptions.find((o) => o.code === changeAt);
+  }, [d1, from, connectionsAt]);
+
+  // Best place to change: most connections, else the end of the first train.
+  const bestChange = useMemo(() => {
+    if (changeOptions.length === 0) return undefined;
+    const top = [...changeOptions].sort((a, b) => (b.connections ?? 0) - (a.connections ?? 0))[0];
+    return top && (top.connections ?? 0) > 0 ? top : changeOptions.at(-1);
+  }, [changeOptions]);
+
+  // The traveller's pick wins; until they pick, default to the best station.
+  const chosenChange = changeAt || (from ? (bestChange?.code ?? '') : '');
+
+  const arrival = changeOptions.find((o) => o.code === chosenChange);
 
   // Second trains: call at the interchange (departing) with somewhere to go after it.
   const train2Options = useMemo(() => {
-    if (!changeAt) return [];
+    if (!chosenChange) return [];
     return allTrains.filter((t) => {
       if (t.trainNo === train1?.trainNo) return false;
       const stops = details[t.trainNo]?.stops;
       if (!stops) return false;
-      const i = stops.findIndex((s) => s.code === changeAt && s.dep);
+      const i = stops.findIndex((s) => s.code === chosenChange && s.dep);
       return i >= 0 && i < stops.length - 1;
     });
-  }, [allTrains, details, changeAt, train1]);
+  }, [allTrains, details, chosenChange, train1]);
 
   const toOptions: StopOption[] = useMemo(() => {
     const stops = d2?.stops ?? [];
-    const i = stops.findIndex((s) => s.code === changeAt);
+    const i = stops.findIndex((s) => s.code === chosenChange);
     if (i < 0) return [];
     return stops
       .slice(i + 1)
@@ -150,8 +179,8 @@ export function NewTrip() {
         time: s.arr ?? '',
         minutes: hhmmToMinutes(s.arr ?? '0:0', s.day),
       }));
-  }, [d2, changeAt]);
-  const departStop = d2?.stops.find((s) => s.code === changeAt);
+  }, [d2, chosenChange]);
+  const departStop = d2?.stops.find((s) => s.code === chosenChange);
   const departure = departStop?.dep
     ? { time: departStop.dep, minutes: hhmmToMinutes(departStop.dep, departStop.day) }
     : undefined;
@@ -168,7 +197,7 @@ export function NewTrip() {
         ? form.reasons.train1
         : !from
           ? form.reasons.from
-          : !changeAt
+          : !chosenChange
             ? form.reasons.changeAt
             : !train2
               ? form.reasons.train2
@@ -199,8 +228,8 @@ export function NewTrip() {
       const res = await createTrip({
         journeyDate: date,
         legs: [
-          { trainNo: train1.trainNo, from, to: changeAt },
-          { trainNo: train2.trainNo, from: changeAt, to },
+          { trainNo: train1.trainNo, from, to: chosenChange },
+          { trainNo: train2.trainNo, from: chosenChange, to },
         ],
         profile,
         emails: cleanEmails,
@@ -300,7 +329,7 @@ export function NewTrip() {
           <StopSelect
             id={FIELD_IDS.changeAt}
             label={form.changeAt}
-            value={changeAt}
+            value={chosenChange}
             options={changeOptions}
             disabled={!from}
             onChange={(v) => {
@@ -325,10 +354,33 @@ export function NewTrip() {
               setTo('');
             }}
             options={train2Options}
-            disabled={!changeAt}
-            hint={changeAt ? form.trainVia(changeAt) : undefined}
+            disabled={!chosenChange}
+            hint={chosenChange ? form.trainVia(stationName(chosenChange)) : undefined}
             error={errFor('train2')}
           />
+          {chosenChange && d1 && train2Options.length === 0 && (
+            <div
+              role="status"
+              className="flex flex-col gap-2 rounded-(--radius-control) bg-state-risk-bg p-3 text-sm"
+            >
+              <p className="text-ink-900">{form.noTrainsFrom(stationName(chosenChange))}</p>
+              {bestChange &&
+                bestChange.code !== chosenChange &&
+                (bestChange.connections ?? 0) > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setChangeAt(bestChange.code);
+                      setTrain2(null);
+                      setTo('');
+                    }}
+                    className="min-h-11 self-start rounded-(--radius-control) bg-ink-900 px-4 font-semibold text-fog-50"
+                  >
+                    {form.switchChangeAt(stationName(bestChange.code))}
+                  </button>
+                )}
+            </div>
+          )}
           {departure && <p className="text-sm text-fog-600">{form.departs(departure.time)}</p>}
           <StopSelect
             id={FIELD_IDS.to}
@@ -450,6 +502,7 @@ function StopSelect({
         {options.map((o) => (
           <option key={o.code} value={o.code}>
             {stationLabel(o.code)} · {o.time}
+            {o.connections !== undefined ? ` · ${copy.form.connections(o.connections)}` : ''}
           </option>
         ))}
       </select>

@@ -3,6 +3,7 @@ import { Search, X } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
 import { copy } from '../copy/en';
 import { searchTrains } from '../lib/api';
+import { stationName } from '../lib/stations';
 
 interface Props {
   id: string;
@@ -17,8 +18,12 @@ interface Props {
 }
 
 const norm = (s: string) => s.trim().toLowerCase();
+/** Matches train number, train name, or either end station's code or name. */
 const matches = (t: TrainSummary, q: string) =>
-  q === '' || t.trainNo.startsWith(q) || t.name.toLowerCase().includes(q);
+  q === '' ||
+  t.trainNo.startsWith(q) ||
+  t.name.toLowerCase().includes(q) ||
+  [t.from, t.to].some((c) => c.toLowerCase() === q || stationName(c).toLowerCase().includes(q));
 
 /** Combobox: type a number or name, pick from the list (ARIA combobox + listbox). */
 export function TrainPicker({
