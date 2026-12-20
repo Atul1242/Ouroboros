@@ -107,13 +107,13 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ⛔ blocked · ✂️
 | 1.1 | `math.ts` normal CDF + helpers | A | 20m | 0.5 | ✅ |
 | 1.2 | `transfer.ts` walk time | A | 20m | 1.1 | ✅ |
 | 1.3 | `fog.ts` visibility → level | A | 15m | none | ✅ |
-| 1.4 | `riskEngine.ts` `assess()` | A | 90m | 1.1–1.3 | ⬜ |
-| 1.5 | `alertPolicy.ts` `decideAlert()` | A | 75m | 1.4 types | ⬜ |
-| 1.6 | `cadence.ts` `nextCheckDelayMin()` | A | 15m | 1.4 types | ⬜ |
-| 1.7 | `alternatives.ts` | A | 40m | 1.1, 1.8 | ⬜ |
-| 1.8 | Seed timetable + loader | D | 60m | none | ⬜ |
-| 1.9 | 4 replay scenarios (JSON) | D | 60m | 1.8 | ⬜ |
-| 1.10 | `simulate()` + scenario tests + CLI | A+D | 45m | 1.4, 1.5, 1.9 | ⬜ |
+| 1.4 | `riskEngine.ts` `assess()` | A | 90m | 1.1–1.3 | ✅ |
+| 1.5 | `alertPolicy.ts` `decideAlert()` | A | 75m | 1.4 types | ✅ |
+| 1.6 | `cadence.ts` `nextCheckDelayMin()` | A | 15m | 1.4 types | ✅ |
+| 1.7 | `alternatives.ts` | A | 40m | 1.1, 1.8 | ✅ |
+| 1.8 | Seed timetable + loader | D | 60m | none | ✅ |
+| 1.9 | 4 replay scenarios (JSON) | D | 60m | 1.8 | ✅ |
+| 1.10 | `simulate()` + scenario tests + CLI | A+D | 45m | 1.4, 1.5, 1.9 | ✅ |
 | 2.1 | AWS SDK deps, keys, Dynamo repository | B | 60m | 0.7 | ✅ |
 | 2.2 | API routes (trips CRUD, catalog, tokens) | B | 90m | 2.1, 1.8 (stub ok) | ✅ |
 | 2.3 | SNS topic + email subscribe w/ filter policy | B | 30m | 2.2 | ✅ |
@@ -126,13 +126,13 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ⛔ blocked · ✂️
 | 2.10 | Replay controls + force-evaluate routes | B | 30m | 2.5 | ✅ |
 | 2.11 | `scripts/smoke.ts` E2E | **P2** | 30m | 2.6, 2.10 | ⬜ |
 | 2.12 | Live provider (only if 0.8 succeeded) | B/A | 60m | 0.8, 2.5 | ✂️ (team of 3) |
-| 3.1 | Router, React Query, MSW mocks, `/api` proxy | C | 45m | 0.9 | ⬜ |
-| 3.2 | Shared components (pill, chips, skeleton…) | C | 60m | 3.1 | ⬜ |
-| 3.3 | New-trip form | C | 90m | 3.2, catalog mock | ⬜ |
-| 3.4 | Trip page (hero, timeline, why, alts, alerts) | C | 120m | 3.2 | ⬜ |
-| 3.5 | Fog Replay picker + replay bar | C | 45m | 3.4 | ⬜ |
-| 3.6 | Empty, loading, error, confirm-email states | C+D | 30m | 3.4 | ⬜ |
-| 3.7 | Frontend stack (S3 + CloudFront + `/api/*` proxy) | **P3** | 45m | 2.2 | ⬜ |
+| 3.1 | Router, React Query, MSW mocks, `/api` proxy | C | 45m | 0.9 | ✅ |
+| 3.2 | Shared components (pill, chips, skeleton…) | C | 60m | 3.1 | ✅ |
+| 3.3 | New-trip form | C | 90m | 3.2, catalog mock | ✅ |
+| 3.4 | Trip page (hero, timeline, why, alts, alerts) | C | 120m | 3.2 | ✅ |
+| 3.5 | Fog Replay picker + replay bar | C | 45m | 3.4 | ✅ |
+| 3.6 | Empty, loading, error, confirm-email states | C+D | 30m | 3.4 | ✅ |
+| 3.7 | Frontend stack (S3 + CloudFront + `/api/*` proxy) | **P3** | 45m | 2.2 | ✅ |
 | 3.8 | Switch mocks → real API on `dev` (**M2**) | C | 30m | 2.6, 3.7 | ⬜ |
 | 3.9 | P1: share link, add email | C | 30m | 3.8 | ⬜ |
 | 3.10 | P2: Hindi, Web Push | C | n/a | M2 | ⬜ |

@@ -17,11 +17,14 @@ The single place for **context, decisions, assumptions, open questions and learn
 | Person | Name | GitHub | Owns (see PHASES.md §0) |
 |---|---|---|---|
 | P1 (lead) | Atul | Atul1242 | AWS account + backend, freeze, submission |
-| P2 | | | Core engine + data, then pure backend pieces, scenario QA, README, writeup |
-| P3 | | | Web UI, frontend stack, hallway test, video |
+| P2 | Harish | Harish-bit0 | Core engine + data, then pure backend pieces, scenario QA, README, writeup |
+| P3 | Chaitanya | ShelarChaitanya | Web UI, frontend stack, hallway test, video |
 
 ## 3. Decision log (ADRs)
 Format: **ADR-NNN — title** · date · status · context → decision → consequences.
+
+**ADR-013 — Move to a fresh Free-plan AWS account** · 20 Dec 12:10 · Accepted
+Context: the original account is locked by an organization SCP we can't remove. Decision: redeploy every stack (pure CDK) into a new Free-plan account under profile `ouroboros-new`. Consequence: about 15 min to redeploy; email subscribers must confirm again once.
 
 **ADR-012 — Zero-cost AWS: new account on the Free plan** · 19 Dec 23:15 · Accepted
 Context: the team won't pay anything. Decision: a new AWS account on the **Free plan** (no charges possible unless upgraded), USD 100 sign-up credit + up to USD 100 from console activities. No NAT/EC2/RDS; everything serverless and pay-per-request. Never upgrade to Paid. Consequence: if a service turns out to be blocked on the Free plan, we find out at the first deploy and switch (fallback for Scheduler: ADR-003 sweeper rule).
@@ -86,6 +89,9 @@ Context: Node 24 installed locally; Lambda supports `nodejs24.x` since Nov 2025.
 - Amazon Bedrock to turn the "why" into a friendly voice note in Hindi (only if it doesn't distract from the core)
 
 ## 7. Learnings / gotchas (append as you hit them)
+- *(20 Dec 12:00)* **The original AWS account is blocked.** It was created *inside* an AWS Organization whose SCP (IDs in `docs/private/aws.md`) now denies Lambda, DynamoDB writes, SNS, EventBridge, Scheduler, S3, CloudFormation and API Gateway. Nobody can sign in to the management account, so we're moving to a fresh Free-plan account (ADR-013). **Sign up only through "Create an AWS account".**
+- *(20 Dec)* Replay story tuning (P2's engine; constants unchanged): **fog-classic** leg 1 arrives 15:20 +100 (a 15:05 arrival counts as CONNECTED under the "arrived ≤ departed" override) and gains reports at 14:00/14:30/15:00, so DATA_QUIET doesn't fire during LIKELY_MISSED. **gone-quiet** 12:30 report is +45 and the post-silence report is at 13:45, so WATCH + the data-quiet window are reachable. **recovery** 12:00 report is +63, so it peaks at AT_RISK and not LIKELY_MISSED. Playbook test #3's key is `#2` for WATCH, AT_RISK, AT_RISK; the test uses ON_TRACK, WATCH, AT_RISK, AT_RISK → `#3`.
+- *(20 Dec)* The web keeps replay speed/paused state locally (`TripViewResponse` doesn't carry it), and finds second trains by loading each train's detail (fine for the ~10-train demo catalog). Both are roadmap items.
 - *(20 Dec 00:45)* **Backend pipeline live on `dev`** (stub engine): API → DynamoDB → EventBridge Scheduler (one-time, self-deleting) → evaluator → custom bus → rule → notifier → SNS. **EventBridge Scheduler, custom buses, SNS and SQS all work on the Free plan.** Zero errors, DLQ empty.
 - *(20 Dec)* At **30× replay** each wake-up jumps 30–60 virtual minutes (Scheduler's 1-minute floor), so a state like AT_RISK can be skipped. **Use 10× for the demo video**, plus the `+5 min` step button for precise moments.
 - *(20 Dec)* SNS email subscribers get nothing until they click **Confirm subscription** in AWS's email (check spam). Confirm the demo inbox before recording.

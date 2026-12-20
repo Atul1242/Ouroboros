@@ -9,6 +9,8 @@ import {
 import { publishRiskChanged } from '../adapters/events.js';
 import { nextScheduleTime, scheduleNextCheck } from '../adapters/scheduler.js';
 import { allResolvedTrains } from '../catalog.js';
+import { tripInputs } from '../replayData.js';
+import { stationWalkBaseMin } from '@ouroboros/data';
 import {
   ENGINE_NAME,
   assess,
@@ -61,13 +63,11 @@ export async function handler(
     profile: meta.profile,
   };
 
-  // Observations + visibility: replay scenarios and Open-Meteo arrive with Phase 1 / task 2.7.
+  const inputs = tripInputs(meta.clock, [legs[0].trainNo, legs[1].trainNo], now);
   const assessment = assess({
     trip,
-    leg1Obs: [],
-    leg2Obs: [],
-    visibilityM: null,
-    stationWalkBaseMin: undefined,
+    ...inputs,
+    stationWalkBaseMin: stationWalkBaseMin(meta.interchange),
     now,
   });
   await putEvaluation(tripId, meta.journeyDate, assessment);
@@ -129,7 +129,7 @@ export async function handler(
     return { status: 'evaluated' };
   }
 
-  const delayVirtual = nextCheckDelayMin(assessment);
+  const delayVirtual = nextCheckDelayMin(assessment, now);
   if (delayVirtual === null) {
     await finishTrip(tripId, 'DONE');
     return { status: 'done' };

@@ -1,7 +1,5 @@
 /**
- * The ONLY place handlers get the engine from.
- * Today: the temporary stub. When Phase 1 (tasks 1.4–1.7) is merged into @ouroboros/core,
- * replace this line with: export { assess, decideAlert, ... } from '@ouroboros/core';
+ * The ONLY place handlers get the engine from: the real Phase 1 engine in @ouroboros/core.
  */
 export {
   assess,
@@ -11,6 +9,6 @@ export {
   nextCheckDelayMin,
   stateVersion,
   type SentAlert,
-} from './stubs/engine.js';
+} from '@ouroboros/core';
 
-export const ENGINE_NAME = 'stub';
+export const ENGINE_NAME = 'core';

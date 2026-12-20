@@ -4,6 +4,10 @@ import { describe, expect, it } from 'vitest';
 import { BackendStack } from '../lib/backend-stack';
 import { getStageConfig } from '../lib/config';
 import { DataStack } from '../lib/data-stack';
+import { FrontendStack } from '../lib/frontend-stack';
+import * as fs from 'node:fs';
+import * as os from 'node:os';
+import * as path from 'node:path';
 
 function synth(stage = 'dev') {
   // Skip esbuild bundling in unit tests: we assert on infrastructure, not on bundles.
@@ -118,5 +122,33 @@ describe('BackendStack', () => {
     const policies = backend.findResources('AWS::IAM::Policy');
     const actions = JSON.stringify(policies);
     expect(actions).not.toContain('"Action":"*"');
+  });
+});
+
+describe('FrontendStack', () => {
+  it('serves the SPA privately via CloudFront and proxies /api/* uncached', () => {
+    const app = new App({ context: { 'aws:cdk:bundling-stacks': [] } });
+    const config = getStageConfig('dev');
+    const env = { region: 'ap-south-1', account: '111111111111' };
+    const data = new DataStack(app, 'D', { env, config });
+    const backend = new BackendStack(app, 'B', { env, config, table: data.table });
+    const dist = fs.mkdtempSync(path.join(os.tmpdir(), 'web-dist-'));
+    fs.writeFileSync(path.join(dist, 'index.html'), '<!doctype html>');
+    const web = Template.fromStack(
+      new FrontendStack(app, 'F', { env, config, httpApi: backend.httpApi, webDistPath: dist }),
+    );
+    web.hasResourceProperties('AWS::S3::Bucket', {
+      PublicAccessBlockConfiguration: Match.objectLike({ BlockPublicAcls: true }),
+    });
+    web.hasResourceProperties('AWS::CloudFront::Distribution', {
+      DistributionConfig: Match.objectLike({
+        CacheBehaviors: [
+          Match.objectLike({
+            PathPattern: '/api/*',
+            CachePolicyId: '4135ea2d-6df8-44a3-9df3-4b5a84be39ad', // CachingDisabled
+          }),
+        ],
+      }),
+    });
   });
 });

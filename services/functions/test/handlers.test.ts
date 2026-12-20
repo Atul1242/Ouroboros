@@ -30,7 +30,7 @@ import { resetEnvForTests } from '../src/env.js';
 import { handler as api } from '../src/handlers/api.js';
 import { handler as evaluator } from '../src/handlers/evaluator.js';
 import { handler as notifier } from '../src/handlers/notifier.js';
-import { assess } from '../src/stubs/engine.js';
+import { assess } from '@ouroboros/core';
 
 Object.assign(process.env, {
   STAGE: 'test',

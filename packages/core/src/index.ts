@@ -4,3 +4,8 @@ export * from './math.js';
 export * from './clock.js';
 export * from './transfer.js';
 export * from './fog.js';
+export * from './riskEngine.js';
+export * from './alertPolicy.js';
+export * from './cadence.js';
+export * from './alternatives.js';
+export * from './simulate.js';

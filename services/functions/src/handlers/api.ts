@@ -8,7 +8,7 @@ import {
   type TrainDetail,
   type TripViewResponse,
 } from '@ouroboros/contracts';
-import { STATE_SEVERITY, virtualNow, type TripClock } from '@ouroboros/core';
+import { STATE_SEVERITY, virtualNow, type Observation, type TripClock } from '@ouroboros/core';
 import type {
   APIGatewayProxyEventV2,
   APIGatewayProxyStructuredResultV2,
@@ -42,7 +42,8 @@ import {
 import { json, problem } from '../http.js';
 import { logger } from '../observability.js';
 import { applyReplayAction, replayClockOrThrow } from '../replayClock.js';
-import { STUB_SCENARIOS } from '../stubs/scenarios.js';
+import { getScenario, listScenarios } from '@ouroboros/data';
+import { latest, tripInputs } from '../replayData.js';
 
 type Event = APIGatewayProxyEventV2;
 type Result = APIGatewayProxyStructuredResultV2;
@@ -101,6 +102,8 @@ function requireView(event: Event, meta: TripMeta): void {
 async function buildView(bundle: TripBundle, realNow: Date): Promise<TripViewResponse> {
   const { meta, legs } = bundle;
   const assessment = bundle.evaluations.at(-1) ?? null;
+  const simNow = virtualNow(meta.clock, realNow);
+  const inputs = tripInputs(meta.clock, [legs[0].trainNo, legs[1].trainNo], simNow);
   const alternatives =
     assessment && STATE_SEVERITY[assessment.state] >= STATE_SEVERITY.AT_RISK
       ? findAlternatives({
@@ -129,8 +132,11 @@ async function buildView(bundle: TripBundle, realNow: Date): Promise<TripViewRes
     status: meta.status,
     profile: meta.profile,
     interchange: meta.interchange,
-    legs: [{ ...legView(legs[0]) }, { ...legView(legs[1]) }] as TripViewResponse['legs'],
-    virtualNow: virtualNow(meta.clock, realNow).toISOString(),
+    legs: [
+      legView(legs[0], inputs.leg1Obs),
+      legView(legs[1], inputs.leg2Obs),
+    ] as TripViewResponse['legs'],
+    virtualNow: simNow.toISOString(),
     assessment,
     alerts: bundle.alerts.map((a) => ({
       kind: a.kind,
@@ -144,7 +150,9 @@ async function buildView(bundle: TripBundle, realNow: Date): Promise<TripViewRes
   return TripViewResponseSchema.parse(view);
 }
 
-function legView(leg: TripBundle['legs'][number]) {
+function legView(leg: TripBundle['legs'][number], obs: Observation[]) {
+  const last = latest(obs);
+  const platform = [...obs].reverse().find((o) => o.platform)?.platform ?? null;
   return {
     seq: leg.seq,
     trainNo: leg.trainNo,
@@ -153,10 +161,9 @@ function legView(leg: TripBundle['legs'][number]) {
     to: leg.to,
     schedDep: leg.schedDep,
     schedArr: leg.schedArr,
-    // Live observations per leg arrive with the replay provider (Phase 1, task 1.9).
-    lastDelayMin: null,
-    lastReportAt: null,
-    platform: null,
+    lastDelayMin: last?.delayMin ?? null,
+    lastReportAt: last?.at ?? null,
+    platform,
   };
 }
 
@@ -184,7 +191,7 @@ const routes: Record<string, Route> = {
     return json(200, body);
   },
 
-  'GET /api/scenarios': async () => json(200, STUB_SCENARIOS),
+  'GET /api/scenarios': async () => json(200, listScenarios()),
 
   'POST /api/trips': async (event) => {
     const req = parseBody(event, CreateTripRequestSchema);
@@ -204,7 +211,8 @@ const routes: Record<string, Route> = {
         { path: 'legs.1.trainNo', message: 'Leaves before you arrive' },
       ]);
     }
-    if (req.mode === 'REPLAY' && !STUB_SCENARIOS.some((s) => s.id === req.scenarioId)) {
+    const scenario = req.mode === 'REPLAY' ? getScenario(req.scenarioId ?? '') : undefined;
+    if (req.mode === 'REPLAY' && !scenario) {
       throw new ValidationError(`Unknown scenario "${req.scenarioId}".`, [
         { path: 'scenarioId', message: 'Unknown scenario' },
       ]);
@@ -218,8 +226,8 @@ const routes: Record<string, Route> = {
       req.mode === 'REPLAY'
         ? {
             mode: 'REPLAY',
-            scenarioId: req.scenarioId ?? 'fog-classic',
-            simEpoch: new Date(Date.parse(leg1.schedDep) - 10 * MIN).toISOString(),
+            scenarioId: scenario!.id,
+            simEpoch: scenario!.simEpoch,
             startedAt: realNow.toISOString(),
             speed: 10,
             offsetMin: 0,
@@ -240,7 +248,7 @@ const routes: Record<string, Route> = {
         tripId,
         journeyDate: req.journeyDate,
         interchange: leg1.to,
-        profile: req.profile,
+        profile: scenario?.profile ?? req.profile,
         clock,
         status: 'ACTIVE',
         nextCheckAt: firstCheck.toISOString(),

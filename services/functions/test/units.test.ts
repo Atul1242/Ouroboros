@@ -4,10 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { ttlAfterJourney, wxPk } from '../src/adapters/keys.js';
 import { nextScheduleTime } from '../src/adapters/scheduler.js';
 import { hashToken, maskEmail, newToken, verifyEditToken } from '../src/adapters/tokens.js';
-import { allResolvedTrains, istToIso, resolveLeg } from '../src/catalog.js';
+import { allResolvedTrains, resolveLeg } from '../src/catalog.js';
 import { formatIst, renderEmail } from '../src/email/render.js';
 import { applyReplayAction } from '../src/replayClock.js';
-import { assess, decideAlert, findAlternatives, stateVersion } from '../src/stubs/engine.js';
 
 type Replay = Extract<TripClock, { mode: 'REPLAY' }>;
 const replay: Replay = {
@@ -79,87 +78,17 @@ describe('replay clock actions', () => {
   });
 });
 
-describe('stub catalog', () => {
-  it('converts IST times to UTC, with day rollover', () => {
-    expect(istToIso('2026-12-22', '13:40', 0)).toBe('2026-12-22T08:10:00.000Z');
-    expect(istToIso('2026-12-22', '00:40', 1)).toBe('2026-12-22T19:10:00.000Z');
-  });
-  it('resolves legs only in travel order', () => {
+describe('catalog (seed timetable)', () => {
+  it('resolves legs only in travel order, in UTC', () => {
     expect(resolveLeg('99101', 'CDG', 'NDLS', '2026-12-22', 1)?.schedArr).toBe(
       '2026-12-22T08:10:00.000Z',
     );
     expect(resolveLeg('99101', 'NDLS', 'CDG', '2026-12-22', 1)).toBeUndefined();
     expect(resolveLeg('00000', 'CDG', 'NDLS', '2026-12-22', 1)).toBeUndefined();
   });
-});
-
-describe('stub engine', () => {
-  const leg1 = resolveLeg('99101', 'CDG', 'NDLS', '2026-12-22', 1)!;
-  const leg2 = resolveLeg('99201', 'NDLS', 'PRYJ', '2026-12-22', 2)!;
-  const trip = {
-    tripId: 'T1',
-    legs: [leg1, leg2] as const,
-    interchange: 'NDLS',
-    profile: 'LUGGAGE' as const,
-  };
-  const at = (iso: string) =>
-    assess({
-      trip: { ...trip, legs: [leg1, leg2] },
-      leg1Obs: [],
-      leg2Obs: [],
-      visibilityM: null,
-      stationWalkBaseMin: undefined,
-      now: new Date(iso),
-    });
-
-  it('tells the fog-classic story from the clock', () => {
-    expect(at('2026-12-22T04:40:00Z').state).toBe('ON_TRACK'); // 10:10 IST
-    expect(at('2026-12-22T07:30:00Z').state).not.toBe('ON_TRACK'); // 13:00 IST
-    expect(at('2026-12-22T09:45:00Z').state).toBe('MISSED'); // 15:15 IST
-  });
-
-  it('alerts AT_RISK only once confirmed, and never twice', () => {
-    const a = (state: Assessment['state'], p: number) => ({
-      ...at('2026-12-22T07:30:00Z'),
-      state,
-      pConnect: p,
-    });
-    const base = {
-      tripId: 'T1',
-      scheduledTransferAt: leg2.schedDep,
-      now: new Date('2026-12-22T07:30:00Z'),
-    };
-    expect(
-      decideAlert({ ...base, history: [a('WATCH', 0.7), a('AT_RISK', 0.5)], sent: [] }).send,
-    ).toBe(false);
-    const d = decideAlert({
-      ...base,
-      history: [a('WATCH', 0.7), a('AT_RISK', 0.5), a('AT_RISK', 0.45)],
-      sent: [],
-    });
-    expect(d).toMatchObject({ send: true, kind: 'AT_RISK', dedupeKey: 'T1#AT_RISK#2' });
-    expect(
-      decideAlert({
-        ...base,
-        history: [a('AT_RISK', 0.5), a('AT_RISK', 0.4)],
-        sent: [{ kind: 'AT_RISK', sentAt: '', stateVersion: 2 }],
-      }).send,
-    ).toBe(false);
-    expect(stateVersion([a('WATCH', 0.7), a('AT_RISK', 0.5), a('AT_RISK', 0.45)])).toBe(2);
-  });
-
-  it('finds later trains from the interchange, sorted by arrival', () => {
-    const alts = findAlternatives({
-      trains: allResolvedTrains('2026-12-22'),
-      from: 'NDLS',
-      to: 'PRYJ',
-      earliestDep: '2026-12-22T10:30:00.000Z', // 16:00 IST
-      excludeTrainNo: '99201',
-      latestDelayMin: () => null,
-      sigmaMin: 6,
-    });
-    expect(alts.map((x) => x.trainNo)).toEqual(['99203', '99205', '99207']);
-    expect(alts[0]!.pConnect).toBeGreaterThan(0.9);
+  it('lists later NDLS→PRYJ trains for alternatives', () => {
+    const nos = allResolvedTrains('2026-12-22').map((t) => t.trainNo);
+    expect(nos).toEqual(expect.arrayContaining(['99203', '99205', '99207']));
   });
 });
 
