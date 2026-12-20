@@ -117,7 +117,7 @@ Context: Node 24 installed locally; Lambda supports `nodejs24.x` since Nov 2025.
 | Tool | Used for | By |
 |---|---|---|
 | Claude Code (Claude Opus) | research, PRD/architecture/plan docs, repo setup | lead |
-| | | |
+| Antigravity (Gemini) | P3 repo analysis, UI/a11y polish, local verification, GitHub PR guidance | Chaitanya (P3) |
 
 ## 9. Research sources
 - Hackathon overview & rules: https://www.wemakedevs.org/aws/winter · https://www.wemakedevs.org/aws/winter/rules · https://www.wemakedevs.org/aws/rules

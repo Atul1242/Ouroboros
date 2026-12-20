@@ -327,6 +327,7 @@ export function NewTrip() {
             options={train2Options}
             disabled={!changeAt}
             hint={changeAt ? form.trainVia(changeAt) : undefined}
+            emptyText={changeAt ? form.trainNoneVia(changeAt) : undefined}
             error={errFor('train2')}
           />
           {departure && <p className="text-sm text-fog-600">{form.departs(departure.time)}</p>}
