@@ -4,7 +4,7 @@
 
 You're taking two trains home and the first one is running late in fog. Ouroboros watches both legs of your trip, works out the real chance you'll make the connection (allowing for patchy train updates, fog ahead, and how long *you* take to change platforms), and emails you at the last useful moment with your next train options.
 
-**Status:** feature-complete; runs locally (`npm run local:api` + `npm run dev`) and deploys to AWS with CDK. Previously: Phase 0 scaffold done (monorepo, contracts v0, `/health` Lambda, CDK Data + Backend stacks, web shell, CI). Next: Phase 1–3 in parallel. See [`docs/PHASES.md`](docs/PHASES.md).
+**Status:** feature-complete; runs locally (`npm run local:api` + `npm run dev`) and deploys to AWS with CDK. See [`docs/PHASES.md`](docs/PHASES.md).
 
 ## Docs
 | Doc | What's inside |

@@ -2,7 +2,6 @@ import { EventBridgeClient, PutEventsCommand } from '@aws-sdk/client-eventbridge
 import { LambdaClient } from '@aws-sdk/client-lambda';
 import { CreateScheduleCommand, SchedulerClient } from '@aws-sdk/client-scheduler';
 import {
-  GetSubscriptionAttributesCommand,
   ListSubscriptionsByTopicCommand,
   PublishCommand,
   SetSubscriptionAttributesCommand,
@@ -136,7 +135,6 @@ const createBody = {
 describe('POST /api/trips', () => {
   it('creates the trip, subscribes the email and schedules the first check', async () => {
     ddb.on(TransactWriteCommand).resolves({});
-    sns.on(ListSubscriptionsByTopicCommand).resolves({ Subscriptions: [] });
     sns.on(SubscribeCommand).resolves({ SubscriptionArn: 'arn:aws:sns:x:y:z:sub-1' });
     sched.on(CreateScheduleCommand).resolves({});
 
@@ -159,23 +157,19 @@ describe('POST /api/trips', () => {
     ]);
   });
 
-  it('reuses a confirmed subscription for a new trip (no second confirmation email)', async () => {
+  it('never enrols an already-confirmed email without a new confirmation', async () => {
     ddb.on(TransactWriteCommand).resolves({});
     sched.on(CreateScheduleCommand).resolves({});
-    const arn = 'arn:aws:sns:ap-south-1:000000000000:alerts:sub-old';
+    sns.on(SubscribeCommand).resolves({ SubscriptionArn: 'arn:aws:sns:x:y:z:sub-2' });
     sns.on(ListSubscriptionsByTopicCommand).resolves({
-      Subscriptions: [{ Protocol: 'email', Endpoint: 'Someone@Example.com', SubscriptionArn: arn }],
+      Subscriptions: [
+        { Protocol: 'email', Endpoint: 'someone@example.com', SubscriptionArn: 'arn:old' },
+      ],
     });
-    sns
-      .on(GetSubscriptionAttributesCommand)
-      .resolves({ Attributes: { FilterPolicy: JSON.stringify({ tripId: ['OLD'] }) } });
-    sns.on(SetSubscriptionAttributesCommand).resolves({});
-
     const res = await api(httpEvent('POST /api/trips', { body: JSON.stringify(createBody) }));
-    const { tripId } = CreateTripResponseSchema.parse(JSON.parse(res.body ?? ''));
-    expect(sns.commandCalls(SubscribeCommand)).toHaveLength(0);
-    const set = sns.commandCalls(SetSubscriptionAttributesCommand)[0]!.args[0].input;
-    expect(JSON.parse(set.AttributeValue!)).toEqual({ tripId: ['OLD', tripId] });
+    expect(res.statusCode).toBe(201);
+    expect(sns.commandCalls(SubscribeCommand)).toHaveLength(1);
+    expect(sns.commandCalls(SetSubscriptionAttributesCommand)).toHaveLength(0);
   });
 
   it('rejects legs in the wrong order with field errors', async () => {
@@ -246,6 +240,17 @@ describe('evaluator', () => {
     expect(res.status).toBe('scheduled');
     expect(sched.commandCalls(CreateScheduleCommand)[0]!.args[0].input.Name).toBe('trip-T1-4');
     expect(ddb.commandCalls(PutCommand)[0]!.args[0].input.Item!.SK).toMatch(/^EVAL#/);
+  });
+
+  it('never emails alerts for LIVE trips (no live feed in v1)', async () => {
+    const items = bundleItems([], 3);
+    (items[0] as Record<string, unknown>).clock = { mode: 'LIVE' };
+    ddb.on(QueryCommand).resolves({ Items: items });
+    ddb.on(PutCommand).resolves({});
+    ddb.on(UpdateCommand).resolves({});
+    sched.on(CreateScheduleCommand).resolves({});
+    await evaluator({ tripId: 'T1', seq: 3 });
+    expect(eb.commandCalls(PutEventsCommand)).toHaveLength(0);
   });
 
   it('does not fork the chain for stale or API-triggered runs', async () => {

@@ -93,7 +93,13 @@ export async function handler(
     decision,
   });
 
-  if (decision.send && decision.kind && decision.dedupeKey) {
+  // No live train feed in v1 (ADR-011): a LIVE trip's "staleness" is just missing data, so its
+  // assessments are shown in the app but never emailed.
+  const liveWithoutFeed = meta.clock.mode === 'LIVE';
+  if (decision.send && liveWithoutFeed) {
+    logger.info('alert suppressed: live feed not connected', { kind: decision.kind });
+  }
+  if (decision.send && decision.kind && decision.dedupeKey && !liveWithoutFeed) {
     const earliestDep = new Date(Date.parse(assessment.eta1) + assessment.walkMin * MIN);
     const alternatives = findAlternatives({
       trains: allResolvedTrains(meta.journeyDate),
