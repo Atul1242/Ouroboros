@@ -45,8 +45,8 @@ export function EmailListInput({
                 placeholder={copy.form.emailPlaceholder}
                 value={email}
                 onChange={(e) => update(i, e.target.value)}
-                aria-invalid={invalid || undefined}
-                aria-describedby={`${id}-hint${invalid ? ` ${id}-err-${i}` : ''}`}
+                aria-invalid={invalid || error ? true : undefined}
+                aria-describedby={`${id}-hint${invalid ? ` ${id}-err-${i}` : ''}${error ? ` ${id}-err` : ''}`}
                 className="min-h-12 w-full rounded-(--radius-control) border border-fog-300 bg-fog-50 px-3 text-base"
               />
               {list.length > 1 && (
@@ -80,7 +80,11 @@ export function EmailListInput({
       <p id={`${id}-hint`} className="text-sm text-fog-600">
         {hint}
       </p>
-      {error && <p className="text-sm text-state-missed">{error}</p>}
+      {error && (
+        <p id={`${id}-err`} className="text-sm text-state-missed">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

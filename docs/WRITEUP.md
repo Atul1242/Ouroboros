@@ -57,7 +57,8 @@ Live train feed, SMS via India's DLT registration, Hindi, PNR import, and learni
 ## AI tools we used
 - **Claude Code** (Anthropic): research, planning docs, scaffolding, backend, engine, web UI, tests and debugging, with every change reviewed by the team.
 - **OrionEdits** (Director AI editor): assembling and captioning the demo video from our own recordings and narration.
-- *(Teammates: add any other tools you used.)*
+- **Antigravity** (Gemini): repo analysis, UI and accessibility polish, local verification (Chaitanya).
+- *(Harish: add any tools you used.)*
 
 ## Team
 Atul (P1: AWS + backend) · Harish (P2: engine + data) · Chaitanya (P3: web + video)

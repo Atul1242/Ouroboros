@@ -14,6 +14,7 @@ interface Props {
   options?: TrainSummary[] | undefined;
   hint?: string | undefined;
   error?: string | undefined;
+  emptyText?: string | undefined;
   disabled?: boolean;
 }
 
@@ -34,6 +35,7 @@ export function TrainPicker({
   options,
   hint,
   error,
+  emptyText,
   disabled = false,
 }: Props) {
   const listId = useId();
@@ -209,7 +211,7 @@ export function TrainPicker({
                   ? copy.form.trainSearching
                   : q
                     ? copy.form.trainNone(query.trim())
-                    : copy.form.choose}
+                    : (emptyText ?? copy.form.choose)}
               </li>
             )}
           </ul>

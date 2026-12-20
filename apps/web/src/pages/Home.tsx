@@ -2,7 +2,7 @@ import { ArrowRight, PlayCircle } from 'lucide-react';
 import { Link } from 'react-router';
 import { copy } from '../copy/en';
 
-/** DESIGN.md §3.1. Routes /new and /replay arrive in Phase 3. */
+/** DESIGN.md §3.1. Landing page with quick access to trip setup and Fog Replay. */
 export function Home() {
   const { home } = copy;
   return (
