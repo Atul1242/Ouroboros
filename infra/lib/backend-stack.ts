@@ -145,7 +145,13 @@ export class BackendStack extends Stack {
     );
     apiFn.addToRolePolicy(
       new iam.PolicyStatement({
-        actions: ['sns:Subscribe', 'sns:Unsubscribe', 'sns:GetSubscriptionAttributes'],
+        actions: [
+          'sns:Subscribe',
+          'sns:Unsubscribe',
+          'sns:GetSubscriptionAttributes',
+          'sns:SetSubscriptionAttributes',
+          'sns:ListSubscriptionsByTopic',
+        ],
         resources: [topic.topicArn, `${topic.topicArn}:*`],
       }),
     );

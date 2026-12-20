@@ -1,7 +1,14 @@
 import { EventBridgeClient, PutEventsCommand } from '@aws-sdk/client-eventbridge';
 import { LambdaClient } from '@aws-sdk/client-lambda';
 import { CreateScheduleCommand, SchedulerClient } from '@aws-sdk/client-scheduler';
-import { PublishCommand, SNSClient, SubscribeCommand } from '@aws-sdk/client-sns';
+import {
+  GetSubscriptionAttributesCommand,
+  ListSubscriptionsByTopicCommand,
+  PublishCommand,
+  SetSubscriptionAttributesCommand,
+  SNSClient,
+  SubscribeCommand,
+} from '@aws-sdk/client-sns';
 import {
   DynamoDBDocumentClient,
   PutCommand,
@@ -129,6 +136,7 @@ const createBody = {
 describe('POST /api/trips', () => {
   it('creates the trip, subscribes the email and schedules the first check', async () => {
     ddb.on(TransactWriteCommand).resolves({});
+    sns.on(ListSubscriptionsByTopicCommand).resolves({ Subscriptions: [] });
     sns.on(SubscribeCommand).resolves({ SubscriptionArn: 'arn:aws:sns:x:y:z:sub-1' });
     sched.on(CreateScheduleCommand).resolves({});
 
@@ -149,6 +157,25 @@ describe('POST /api/trips', () => {
     expect(meta.subscribers).toEqual([
       { emailMasked: 's***@example.com', subscriptionArn: 'arn:aws:sns:x:y:z:sub-1' },
     ]);
+  });
+
+  it('reuses a confirmed subscription for a new trip (no second confirmation email)', async () => {
+    ddb.on(TransactWriteCommand).resolves({});
+    sched.on(CreateScheduleCommand).resolves({});
+    const arn = 'arn:aws:sns:ap-south-1:000000000000:alerts:sub-old';
+    sns.on(ListSubscriptionsByTopicCommand).resolves({
+      Subscriptions: [{ Protocol: 'email', Endpoint: 'Someone@Example.com', SubscriptionArn: arn }],
+    });
+    sns
+      .on(GetSubscriptionAttributesCommand)
+      .resolves({ Attributes: { FilterPolicy: JSON.stringify({ tripId: ['OLD'] }) } });
+    sns.on(SetSubscriptionAttributesCommand).resolves({});
+
+    const res = await api(httpEvent('POST /api/trips', { body: JSON.stringify(createBody) }));
+    const { tripId } = CreateTripResponseSchema.parse(JSON.parse(res.body ?? ''));
+    expect(sns.commandCalls(SubscribeCommand)).toHaveLength(0);
+    const set = sns.commandCalls(SetSubscriptionAttributesCommand)[0]!.args[0].input;
+    expect(JSON.parse(set.AttributeValue!)).toEqual({ tripId: ['OLD', tripId] });
   });
 
   it('rejects legs in the wrong order with field errors', async () => {

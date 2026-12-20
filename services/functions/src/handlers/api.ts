@@ -28,7 +28,7 @@ import {
 } from '../adapters/dynamoRepo.js';
 import { invokeEvaluator } from '../adapters/evaluatorInvoke.js';
 import { deleteTripSchedules, nextScheduleTime, scheduleNextCheck } from '../adapters/scheduler.js';
-import { isConfirmed, subscribeEmail, unsubscribe } from '../adapters/sns.js';
+import { detachTrip, isConfirmed, subscribeEmail } from '../adapters/sns.js';
 import { hashToken, maskEmail, newToken, safeEqual, verifyEditToken } from '../adapters/tokens.js';
 import { allResolvedTrains, getTrain, resolveLeg, searchTrains } from '../catalog.js';
 import { findAlternatives } from '../engine.js';
@@ -308,7 +308,7 @@ const routes: Record<string, Route> = {
     const bundle = await loadTrip(tripId);
     requireEdit(event, bundle.meta);
     await deleteTripSchedules(tripId);
-    await Promise.all(bundle.meta.subscribers.map((s) => unsubscribe(s.subscriptionArn)));
+    await Promise.all(bundle.meta.subscribers.map((s) => detachTrip(s.subscriptionArn, tripId)));
     if (bundle.meta.status === 'ACTIVE') await finishTrip(tripId, 'STOPPED');
     logger.info('trip stopped', { tripId });
     return { statusCode: 204 };
